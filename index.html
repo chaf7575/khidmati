@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خدمتي - الخدمات المنزلية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#fbf8f0;color:#20352b}
+header{background:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:bold;color:#145c45}
+.logo span{color:#c8a45d}
+button{border:0;border-radius:10px;padding:13px 22px;background:#145c45;color:white;font-weight:bold;cursor:pointer;font-size:15px}
+.hero{background:linear-gradient(120deg,#103e30,#1c7656);color:white;padding:75px 8%;min-height:390px}
+.hero h1{font-size:42px;line-height:1.5}
+.hero p{font-size:18px;line-height:2;max-width:650px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.secondary{background:transparent;border:1px solid white}
+.section{padding:45px 8%;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:25px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 20px #0000000d}
+.card h3{color:#145c45}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:center;justify-content:center;padding:15px}
+.panel{background:white;padding:25px;border-radius:18px;width:min(100%,450px);max-height:90vh;overflow:auto;position:relative}
+.close{position:absolute;left:12px;top:12px;background:#eee;color:#333;padding:7px 12px}
+label{display:block;margin:12px 0 6px;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:15px}
+.submit{width:100%;margin-top:18px}
+.tabs{display:flex;gap:8px;margin:15px 0}
+.tabs button{flex:1}
+.notice{display:none;padding:12px;margin-top:14px;border-radius:9px;line-height:1.7;white-space:pre-wrap}
+.error{display:block;background:#fff0ed;color:#9b3020}
+.success{display:block;background:#eaf7ee;color:#17613b}
+footer{text-align:center;background:#103e30;color:white;padding:22px}
+@media(max-width:600px){.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">خدمتي<span>.</span></div>
+ <button onclick="openAccount('customer')">دخول / تسجيل</button>
+</header>
+
+<section class="hero">
+ <div>
+  <h1>وقتك ثمين…<br>خدمتي تساعدك في منزلك</h1>
+  <p>منصة تربطك بعاملات لخدمات تنظيف المنزل والطبخ، بسهولة وثقة. نبدأ من ولاية غليزان.</p>
+  <div class="actions">
+   <button onclick="openAccount('customer')">احجزي خدمة</button>
+   <button class="secondary" onclick="openAccount('worker')">انضمي كعاملة</button>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <h2>خدماتنا</h2>
+ <div class="cards">
+  <div class="card"><div style="font-size:38px">🧹</div><h3>تنظيف المنزل</h3><p>مساعدة في تنظيف وترتيب المنزل.</p></div>
+  <div class="card"><div style="font-size:38px">🍲</div><h3>الطبخ</h3><p>تحضير وجبات منزلية.</p></div>
+  <div class="card"><div style="font-size:38px">🏡</div><h3>تنظيف وطبخ</h3><p>الخدمتان معاً حسب حاجتك.</p></div>
+ </div>
+</section>
+
+<footer>خدمتي - خدمات منزلية بثقة وراحة</footer>
+
+<div class="modal" id="modal">
+ <div class="panel">
+  <button class="close" onclick="closeAccount()">✕</button>
+  <h2 id="formTitle">إنشاء حساب</h2>
+  <div class="tabs">
+   <button id="signupTab" onclick="setMode('signup')">حساب جديد</button>
+   <button id="loginTab" onclick="setMode('login')" style="background:#c8a45d;color:#20352b">دخول</button>
+  </div>
+
+  <form id="accountForm">
+   <div id="signupFields">
+    <label>الاسم الكامل</label>
+    <input id="fullName" placeholder="الاسم الكامل">
+    <label>رقم الهاتف</label>
+    <input id="phone" type="tel" placeholder="رقم الهاتف">
+    <label>البلدية</label>
+    <input id="municipality" placeholder="مثال: غليزان">
+    <div id="workerService" style="display:none">
+     <label>الخدمة</label>
+     <select id="service">
+      <option value="cleaning">تنظيف المنزل</option>
+      <option value="cooking">الطبخ</option>
+      <option value="both">تنظيف وطبخ</option>
+     </select>
+    </div>
+   </div>
+   <label>البريد الإلكتروني</label>
+   <input id="email" type="email" required placeholder="البريد الإلكتروني">
+   <label>كلمة المرور</label>
+   <input id="password" type="password" required minlength="6" placeholder="6 أحرف على الأقل">
+   <button class="submit" id="submitBtn" type="submit">إنشاء الحساب</button>
+  </form>
+  <div id="notice" class="notice"></div>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://ltxeqqulfjsetkabrakx.supabase.co';
+const SUPABASE_KEY='sb_publishable_ms_0Bp8JxhahgYy_8hAVwQ_AfXxSmeb';
+
+let client=null;
+let role='customer';
+let mode='signup';
+
+function openAccount(selectedRole){
+ role=selectedRole;
+ document.getElementById('modal').style.display='flex';
+ document.getElementById('workerService').style.display=role==='worker'?'block':'none';
+ setMode('signup');
+}
+function closeAccount(){
+ document.getElementById('modal').style.display='none';
+}
+function message(msg,type){
+ const el=document.getElementById('notice');
+ el.textContent=msg;
+ el.className='notice '+type;
+ el.style.display='block';
+}
+function setMode(value){
+ mode=value;
+ document.getElementById('signupFields').style.display=mode==='signup'?'block':'none';
+ document.getElementById('signupTab').style.background=mode==='signup'?'#145c45':'#ddd';
+ document.getElementById('signupTab').style.color=mode==='signup'?'white':'#222';
+ document.getElementById('loginTab').style.background=mode==='login'?'#145c45':'#ddd';
+ document.getElementById('loginTab').style.color=mode==='login'?'white':'#222';
+ document.getElementById('submitBtn').textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';
+ document.getElementById('notice').style.display='none';
+}
+
+const script=document.createElement('script');
+script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+script.onload=()=>{
+ try{
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  console.log('Supabase connected');
+ }catch(e){console.error(e);}
+};
+script.onerror=()=>{
+ console.error('Supabase library could not load');
+};
+document.head.appendChild(script);
+
+document.getElementById('accountForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+
+ const btn=document.getElementById('submitBtn');
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+
+ if(!client){
+  message('تعذر تحميل خدمة التسجيل. تحققي من اتصال الإنترنت ثم أعيدي المحاولة.','error');
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent='يرجى الانتظار...';
+
+ try{
+  let result;
+
+  if(mode==='signup'){
+   const fullName=document.getElementById('fullName').value.trim();
+   const phone=document.getElementById('phone').value.trim();
+   const municipality=document.getElementById('municipality').value.trim();
+
+   if(!fullName){
+    message('يرجى كتابة الاسم الكامل.','error');
+    return;
+   }
+
+   result=await client.auth.signUp({
+    email:email,
+    password:password,
+    options:{
+     data:{
+      full_name:fullName,
+      phone:phone,
+      municipality:municipality,
+      role:role,
+      service:role==='worker'?document.getElementById('service').value:''
+     }
+    }
+   });
+
+   if(result.error) throw result.error;
+
+   message('تم إرسال طلب إنشاء الحساب. إذا طُلب تأكيد البريد الإلكتروني، افتحي رسالة التأكيد ثم سجّلي الدخول.','success');
+
+  }else{
+   result=await client.auth.signInWithPassword({
+    email:email,
+    password:password
+   });
+
+   if(result.error) throw result.error;
+
+   message('تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.','success');
+  }
+
+ }catch(err){
+  console.error(err);
+  message('حدث خطأ: '+(err.message||'تعذر إتمام العملية'),'error');
+ }finally{
+  btn.disabled=false;
+  btn.textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';
+ }
+});
+</script>
+</body>
+</html>
