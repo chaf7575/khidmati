@@ -453,7 +453,19 @@ document.getElementById('accountForm').addEventListener('submit', async function
   'تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.',
   'success'
 );
+const { data: { user } } = await client.auth.getUser();
 
+if (user && user.email.toLowerCase() === 'chafiebounab@gmail.com') {
+  const admin = document.getElementById('adminDashboard');
+  admin.style.display = 'block';
+  admin.style.position = 'fixed';
+  admin.style.inset = '0';
+  admin.style.zIndex = '99999';
+  admin.style.overflow = 'auto';
+
+  const oldDashboard = document.getElementById('workerDashboard');
+  if (oldDashboard) oldDashboard.remove();
+}
 document.body.insertAdjacentHTML('beforeend', `
 <div id="workerDashboard" style="
 position:fixed;inset:0;z-index:99999;
