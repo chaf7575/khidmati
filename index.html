@@ -496,32 +496,87 @@ window.saveNewPassword = saveNewPassword;
 
 </script>
 ```html
+```html
 <section id="adminDashboard" style="display:none;direction:rtl;padding:25px;background:#f3f7f3;min-height:100vh;font-family:Arial">
-  <h1 style="color:#17634b">لوحة إدارة خدمتي</h1>
-  <p>مرحباً بكِ في فضاء إدارة المنصة 🌷</p>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px">
+  <h1 style="color:#17634b">🌿 لوحة إدارة خدمتي</h1>
+  <p>مرحباً بكِ في فضاء إدارة المنصة</p>
 
-    <div style="background:white;padding:20px;border-radius:12px">
-      <h3>👩 العاملات</h3>
-      <p>إدارة حسابات العاملات وطلبات الانضمام.</p>
+  <div style="background:white;padding:20px;border-radius:14px;margin-top:20px">
+
+    <h2 style="color:#17634b">👩 إضافة عاملة جديدة</h2>
+
+    <label>الاسم واللقب</label>
+    <input id="workerName" type="text" placeholder="اسم العاملة كاملاً" style="width:100%;padding:12px;margin:8px 0">
+
+    <label>رقم الهاتف</label>
+    <input id="workerPhone" type="tel" placeholder="رقم الهاتف" style="width:100%;padding:12px;margin:8px 0">
+
+    <label>البلدية</label>
+    <input id="workerMunicipality" type="text" placeholder="البلدية" style="width:100%;padding:12px;margin:8px 0">
+
+    <label>العنوان</label>
+    <input id="workerAddress" type="text" placeholder="العنوان" style="width:100%;padding:12px;margin:8px 0">
+
+    <label>صورة العاملة</label>
+    <input id="workerPhoto" type="file" accept="image/*" style="width:100%;padding:12px;margin:8px 0">
+
+    <hr>
+
+    <h3>🛠️ الخدمات التي تقدمها</h3>
+
+    <label><input type="checkbox" name="workerServices" value="تنظيف"> تنظيف</label><br>
+    <label><input type="checkbox" name="workerServices" value="طبخ"> طبخ</label><br>
+    <label><input type="checkbox" name="workerServices" value="تنظيف وطبخ"> تنظيف وطبخ</label><br>
+    <label><input type="checkbox" name="workerServices" value="رعاية الأطفال"> رعاية الأطفال</label><br>
+
+    <hr>
+
+    <h3>🕒 توقيت العمل</h3>
+
+    <label>أيام العمل</label>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0">
+      <label><input type="checkbox" name="workerDays" value="السبت"> السبت</label>
+      <label><input type="checkbox" name="workerDays" value="الأحد"> الأحد</label>
+      <label><input type="checkbox" name="workerDays" value="الإثنين"> الإثنين</label>
+      <label><input type="checkbox" name="workerDays" value="الثلاثاء"> الثلاثاء</label>
+      <label><input type="checkbox" name="workerDays" value="الأربعاء"> الأربعاء</label>
+      <label><input type="checkbox" name="workerDays" value="الخميس"> الخميس</label>
+      <label><input type="checkbox" name="workerDays" value="الجمعة"> الجمعة</label>
     </div>
 
-    <div style="background:white;padding:20px;border-radius:12px">
-      <h3>👥 الزبائن</h3>
-      <p>متابعة حسابات الزبائن.</p>
-    </div>
+    <label>وقت بداية العمل</label>
+    <input id="workerStart" type="time" style="width:100%;padding:12px;margin:8px 0">
 
-    <div style="background:white;padding:20px;border-radius:12px">
-      <h3>📋 الحجوزات</h3>
-      <p>متابعة جميع طلبات الخدمات.</p>
-    </div>
+    <label>وقت نهاية العمل</label>
+    <input id="workerEnd" type="time" style="width:100%;padding:12px;margin:8px 0">
 
-    <div style="background:white;padding:20px;border-radius:12px">
-      <h3>🛠️ الخدمات</h3>
-      <p>إدارة الخدمات والأسعار.</p>
-    </div>
+    <label style="display:block;margin:12px 0">
+      <input type="checkbox" id="workerFlexible">
+      التوقيت مرن حسب الاتفاق
+    </label>
+
+    <p style="color:#777;font-size:13px">
+      يمكن تحديد أيام العمل وساعات التوفر لكل عاملة.
+    </p>
+
   </div>
+
+  <div style="background:white;padding:20px;border-radius:14px;margin-top:20px">
+    <h3>👩 العاملات المسجلات</h3>
+    <p>ستظهر هنا قائمة العاملات بعد ربط النموذج بقاعدة البيانات.</p>
+  </div>
+
+  <div style="background:white;padding:20px;border-radius:14px;margin-top:15px">
+    <h3>👥 الزبائن</h3>
+    <p>إدارة حسابات الزبائن.</p>
+  </div>
+
+  <div style="background:white;padding:20px;border-radius:14px;margin-top:15px">
+    <h3>📋 الحجوزات</h3>
+    <p>متابعة طلبات الخدمات.</p>
+  </div>
+
 </section>
 ```
 </body>
