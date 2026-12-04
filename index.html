@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>خدمتي - الخدمات المنزلية</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial;background:#fbf8f0;color:#20352b}
@@ -39,6 +40,7 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
 @media(max-width:600px){.hero h1{font-size:30px}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -60,9 +62,21 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
 <section class="section">
  <h2>خدماتنا</h2>
  <div class="cards">
-  <div class="card"><div style="font-size:38px">🧹</div><h3>تنظيف المنزل</h3><p>مساعدة في تنظيف وترتيب المنزل.</p></div>
-  <div class="card"><div style="font-size:38px">🍲</div><h3>الطبخ</h3><p>تحضير وجبات منزلية.</p></div>
-  <div class="card"><div style="font-size:38px">🏡</div><h3>تنظيف وطبخ</h3><p>الخدمتان معاً حسب حاجتك.</p></div>
+  <div class="card">
+   <div style="font-size:38px">🧹</div>
+   <h3>تنظيف المنزل</h3>
+   <p>مساعدة في تنظيف وترتيب المنزل.</p>
+  </div>
+  <div class="card">
+   <div style="font-size:38px">🍲</div>
+   <h3>الطبخ</h3>
+   <p>تحضير وجبات منزلية.</p>
+  </div>
+  <div class="card">
+   <div style="font-size:38px">🏡</div>
+   <h3>تنظيف وطبخ</h3>
+   <p>الخدمتان معاً حسب حاجتك.</p>
+  </div>
  </div>
 </section>
 
@@ -70,21 +84,403 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
 
 <div class="modal" id="modal">
  <div class="panel">
+
   <button class="close" onclick="closeAccount()">✕</button>
 
   <h2 id="formTitle">إنشاء حساب</h2>
 
   <div id="normalArea">
+
    <div class="tabs">
     <button id="signupTab" onclick="setMode('signup')">حساب جديد</button>
     <button id="loginTab" onclick="setMode('login')">دخول</button>
    </div>
 
    <form id="accountForm">
+
     <div id="signupFields">
+
      <label>الاسم الكامل</label>
      <input id="fullName" placeholder="الاسم الكامل">
+
      <label>رقم الهاتف</label>
      <input id="phone" type="tel" placeholder="رقم الهاتف">
+
      <label>البلدية</label>
-     <input id="municipality" placeholder="مثال
+     <input id="municipality" placeholder="مثال: غليزان">
+
+     <div id="workerService" style="display:none">
+      <label>الخدمة</label>
+      <select id="service">
+       <option value="cleaning">تنظيف المنزل</option>
+       <option value="cooking">الطبخ</option>
+       <option value="both">تنظيف وطبخ</option>
+      </select>
+     </div>
+
+    </div>
+
+    <label>البريد الإلكتروني</label>
+    <input id="email" type="email" required placeholder="البريد الإلكتروني">
+
+    <label>كلمة المرور</label>
+    <input id="password" type="password" required minlength="6" placeholder="6 أحرف على الأقل">
+
+    <button class="submit" id="submitBtn" type="submit">إنشاء الحساب</button>
+
+   </form>
+
+   <button class="forgot" id="forgotBtn" type="button" onclick="sendPasswordReset()">
+    نسيت كلمة المرور؟
+   </button>
+
+  </div>
+
+  <div id="recoveryBox">
+
+   <p>أدخلي كلمة المرور الجديدة لحسابك.</p>
+
+   <label>كلمة المرور الجديدة</label>
+   <input id="newPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل">
+
+   <button class="submit" id="savePasswordBtn" onclick="saveNewPassword()">
+    حفظ كلمة المرور الجديدة
+   </button>
+
+  </div>
+
+  <div id="notice" class="notice"></div>
+
+ </div>
+</div>
+
+<!-- تحميل مكتبة Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = 'https://ltxeqqulfjsetkabrakx.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_ms_0Bp8JxhahgYy_8hAVwQ_AfXxSmeb';
+
+let client = null;
+let role = 'customer';
+let mode = 'signup';
+
+/* الاتصال بقاعدة البيانات */
+try {
+ if (window.supabase) {
+  client = window.supabase.createClient(
+   SUPABASE_URL,
+   SUPABASE_KEY
+  );
+  console.log('Supabase connected');
+ } else {
+  console.error('Supabase library not loaded');
+ }
+} catch(error) {
+ console.error('Supabase connection error:', error);
+}
+
+/* فتح نافذة الحساب */
+function openAccount(selectedRole) {
+
+ role = selectedRole;
+
+ document.getElementById('modal').style.display = 'flex';
+
+ document.getElementById('normalArea').style.display = 'block';
+
+ document.getElementById('recoveryBox').style.display = 'none';
+
+ document.getElementById('workerService').style.display =
+  role === 'worker' ? 'block' : 'none';
+
+ setMode('signup');
+}
+
+/* إغلاق النافذة */
+function closeAccount() {
+ document.getElementById('modal').style.display = 'none';
+}
+
+/* إظهار الرسائل */
+function message(msg, type) {
+
+ const el = document.getElementById('notice');
+
+ el.textContent = msg;
+ el.className = 'notice ' + type;
+ el.style.display = 'block';
+}
+
+/* التبديل بين التسجيل والدخول */
+function setMode(value) {
+
+ mode = value;
+
+ document.getElementById('normalArea').style.display = 'block';
+ document.getElementById('recoveryBox').style.display = 'none';
+
+ document.getElementById('formTitle').textContent =
+  mode === 'signup' ? 'إنشاء حساب' : 'تسجيل الدخول';
+
+ document.getElementById('signupFields').style.display =
+  mode === 'signup' ? 'block' : 'none';
+
+ document.getElementById('signupTab').style.background =
+  mode === 'signup' ? '#145c45' : '#ddd';
+
+ document.getElementById('signupTab').style.color =
+  mode === 'signup' ? 'white' : '#222';
+
+ document.getElementById('loginTab').style.background =
+  mode === 'login' ? '#145c45' : '#ddd';
+
+ document.getElementById('loginTab').style.color =
+  mode === 'login' ? 'white' : '#222';
+
+ document.getElementById('submitBtn').textContent =
+  mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
+
+ document.getElementById('forgotBtn').style.display =
+  mode === 'login' ? 'block' : 'none';
+
+ document.getElementById('notice').style.display = 'none';
+}
+
+/* إرسال رابط استعادة كلمة المرور */
+async function sendPasswordReset() {
+
+ const email = document.getElementById('email').value.trim();
+
+ if (!email) {
+  message('اكتبي بريدك الإلكتروني أولاً.', 'error');
+  document.getElementById('email').focus();
+  return;
+ }
+
+ if (!client) {
+  message('تعذر الاتصال بقاعدة البيانات. تحققي من الإنترنت.', 'error');
+  return;
+ }
+
+ const btn = document.getElementById('forgotBtn');
+
+ btn.disabled = true;
+ btn.textContent = 'جارٍ إرسال الرابط...';
+
+ try {
+
+  const redirectUrl =
+   window.location.origin + window.location.pathname;
+
+  const { error } = await client.auth.resetPasswordForEmail(
+   email,
+   {
+    redirectTo: redirectUrl
+   }
+  );
+
+  if (error) throw error;
+
+  message(
+   'إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط إعادة تعيين كلمة المرور. افحصي صندوق الوارد والرسائل غير المرغوب فيها.',
+   'success'
+  );
+
+ } catch(error) {
+
+  console.error(error);
+  message('تعذر إرسال الرابط: ' + error.message, 'error');
+
+ } finally {
+
+  btn.disabled = false;
+  btn.textContent = 'نسيت كلمة المرور؟';
+ }
+}
+
+/* استقبال رابط استعادة كلمة المرور */
+if (client) {
+
+ client.auth.onAuthStateChange((event, session) => {
+
+  if (event === 'PASSWORD_RECOVERY') {
+
+   document.getElementById('modal').style.display = 'flex';
+
+   document.getElementById('normalArea').style.display = 'none';
+
+   document.getElementById('recoveryBox').style.display = 'block';
+
+   document.getElementById('formTitle').textContent =
+    'تعيين كلمة مرور جديدة';
+
+   document.getElementById('notice').style.display = 'none';
+  }
+
+ });
+}
+
+/* حفظ كلمة المرور الجديدة */
+async function saveNewPassword() {
+
+ const password = document.getElementById('newPassword').value;
+
+ const btn = document.getElementById('savePasswordBtn');
+
+ if (password.length < 6) {
+  message('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.', 'error');
+  return;
+ }
+
+ if (!client) {
+  message('تعذر الاتصال بقاعدة البيانات.', 'error');
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = 'جارٍ الحفظ...';
+
+ try {
+
+  const { error } = await client.auth.updateUser({
+   password: password
+  });
+
+  if (error) throw error;
+
+  document.getElementById('recoveryBox').style.display = 'none';
+
+  document.getElementById('normalArea').style.display = 'block';
+
+  setMode('login');
+
+  message(
+   'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
+   'success'
+  );
+
+ } catch(error) {
+
+  console.error(error);
+  message('تعذر تغيير كلمة المرور: ' + error.message, 'error');
+
+ } finally {
+
+  btn.disabled = false;
+  btn.textContent = 'حفظ كلمة المرور الجديدة';
+ }
+}
+
+/* التسجيل وتسجيل الدخول */
+document.getElementById('accountForm').addEventListener('submit', async function(e) {
+
+ e.preventDefault();
+
+ const btn = document.getElementById('submitBtn');
+
+ const email = document.getElementById('email').value.trim();
+
+ const password = document.getElementById('password').value;
+
+ if (!client) {
+  message('تعذر تحميل خدمة التسجيل. تحققي من اتصال الإنترنت.', 'error');
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = 'يرجى الانتظار...';
+
+ try {
+
+  let result;
+
+  if (mode === 'signup') {
+
+   const fullName = document.getElementById('fullName').value.trim();
+
+   const phone = document.getElementById('phone').value.trim();
+
+   const municipality = document.getElementById('municipality').value.trim();
+
+   if (!fullName) {
+    message('يرجى كتابة الاسم الكامل.', 'error');
+    return;
+   }
+
+   result = await client.auth.signUp({
+
+    email: email,
+
+    password: password,
+
+    options: {
+
+     data: {
+      full_name: fullName,
+      phone: phone,
+      municipality: municipality,
+      role: role,
+      service: role === 'worker'
+       ? document.getElementById('service').value
+       : ''
+     }
+
+    }
+
+   });
+
+   if (result.error) throw result.error;
+
+   message(
+    'تم إرسال طلب إنشاء الحساب بنجاح.',
+    'success'
+   );
+
+  } else {
+
+   result = await client.auth.signInWithPassword({
+
+    email: email,
+    password: password
+
+   });
+
+   if (result.error) throw result.error;
+
+   message(
+    'تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.',
+    'success'
+   );
+
+  }
+
+ } catch(error) {
+
+  console.error(error);
+
+  message('حدث خطأ: ' + (error.message || 'تعذر إتمام العملية'), 'error');
+
+ } finally {
+
+  btn.disabled = false;
+
+  btn.textContent =
+   mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
+
+ }
+
+});
+
+/* إتاحة الدوال للأزرار */
+window.openAccount = openAccount;
+window.closeAccount = closeAccount;
+window.setMode = setMode;
+window.sendPasswordReset = sendPasswordReset;
+window.saveNewPassword = saveNewPassword;
+
+</script>
+
+</body>
+</html>
