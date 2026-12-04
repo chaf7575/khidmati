@@ -449,10 +449,13 @@ document.getElementById('accountForm').addEventListener('submit', async function
 
    if (result.error) throw result.error;
 
-   message(
-    'تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.',
-    'success'
-   );
+ message(
+  'تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.',
+  'success'
+);
+
+document.getElementById('accountModal').style.display = 'none';
+document.getElementById('home').scrollIntoView({behavior:'smooth'});
 
   }
 
