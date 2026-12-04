@@ -466,34 +466,7 @@ if (user && user.email.toLowerCase() === 'chafiebounab@gmail.com') {
   const oldDashboard = document.getElementById('workerDashboard');
   if (oldDashboard) oldDashboard.remove();
 }
-document.body.insertAdjacentHTML('beforeend', `
-<div id="workerDashboard" style="
-position:fixed;inset:0;z-index:99999;
-background:#f5f7ef;padding:30px;
-direction:rtl;text-align:center;
-font-family:Arial">
 
-<h1 style="color:#17634b">مرحباً بك في خدمتي 🌷</h1>
-<h2>فضاء العاملة</h2>
-<p>تم تسجيل دخولك بنجاح.</p>
-
-<div style="
-background:white;padding:25px;
-border-radius:15px;max-width:500px;
-margin:30px auto;box-shadow:0 2px 12px #ccc">
-
-<h3>لوحة التحكم الخاصة بك</h3>
-<p>هنا ستتمكنين من إدارة خدماتك وطلبات الزبائن.</p>
-
-<button onclick="document.getElementById('workerDashboard').remove()"
-style="background:#17634b;color:white;
-padding:12px 25px;border:0;border-radius:8px">
-العودة للرئيسية
-</button>
-
-</div>
-</div>
-`);
 
   }
 
