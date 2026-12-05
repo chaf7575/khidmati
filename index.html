@@ -194,21 +194,21 @@ const dayCheckboxes = document.querySelectorAll(
   'input[name="workerDays"]'
 );
 
-allDaysCheckbox.addEventListener('change', function () {
+if (allDaysCheckbox) {
+  allDaysCheckbox.addEventListener('change', function () {
+    dayCheckboxes.forEach(day => {
+      day.checked = this.checked;
+    });
+  });
+
   dayCheckboxes.forEach(day => {
-    day.checked = this.checked;
+    day.addEventListener('change', function () {
+      allDaysCheckbox.checked =
+        [...dayCheckboxes].every(item => item.checked);
+    });
   });
-});
-
-dayCheckboxes.forEach(day => {
-  day.addEventListener('change', function () {
-    allDaysCheckbox.checked =
-      [...dayCheckboxes].every(item => item.checked);
-  });
-});
+}
 </script>
-
-
   <label for="workerStart">وقت بداية العمل</label>
   <input id="workerStart" type="time">
 
@@ -513,12 +513,7 @@ document.getElementById('accountForm').addEventListener('submit', async function
   btn.textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
  }
 });
-<label for="workerPhoto">صورة العاملة (اختيارية)</label>
-<input
-  type="file"
-  id="workerPhoto"
-  accept="image/*"
->
+
 
 async function saveWorker() {
  const btn = document.getElementById('saveWorkerBtn');
