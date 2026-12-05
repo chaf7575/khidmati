@@ -16,7 +16,6 @@ button:disabled{opacity:.6;cursor:wait}
 .hero{background:linear-gradient(120deg,#103e30,#1c7656);color:white;padding:75px 8%;min-height:390px}
 .hero h1{font-size:42px;line-height:1.5}
 .hero p{font-size:18px;line-height:2;max-width:650px}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
 .section{padding:45px 8%;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:25px}
 .card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 20px #0000000d}
@@ -38,7 +37,7 @@ input[type=checkbox]{width:auto}
 footer{text-align:center;background:#103e30;color:white;padding:22px}
 .admin-wrap{direction:rtl;padding:25px;background:#f3f7f3;min-height:100vh;font-family:Arial}
 .admin-card{background:white;padding:20px;border-radius:14px;margin-top:20px}
-.admin-wrap input[type=text],.admin-wrap input[type=tel],.admin-wrap input[type=time]{width:100%;padding:12px;margin:8px 0}
+.admin-wrap input[type=text],.admin-wrap input[type=time]{width:100%;padding:12px;margin:8px 0}
 .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 .admin-wrap .check-grid label,.admin-wrap .check-line{display:flex;align-items:center;gap:8px}
 .admin-wrap .check-grid input,.admin-wrap .check-line input{width:auto}
@@ -60,9 +59,6 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
  <div>
   <h1>وقتك ثمين…<br>خدمتي تساعدك في منزلك</h1>
   <p>منصة تربطك بعاملات لخدمات تنظيف المنزل والطبخ، بسهولة وثقة. نبدأ من ولاية غليزان.</p>
-  <div class="actions">
-   <button type="button" onclick="openAccount('customer')">احجزي خدمة</button>
-  </div>
  </div>
 </section>
 
@@ -104,9 +100,6 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
     <div id="signupFields">
      <label for="fullName">الاسم الكامل</label>
      <input id="fullName" autocomplete="name" placeholder="الاسم الكامل">
-
-     <label for="phone">رقم الهاتف</label>
-     <input id="phone" type="tel" autocomplete="tel" placeholder="رقم الهاتف">
 
      <label for="municipality">البلدية</label>
      <input id="municipality" placeholder="مثال: غليزان">
@@ -155,9 +148,6 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
   <label for="workerName">الاسم واللقب</label>
   <input id="workerName" type="text" placeholder="اسم العاملة كاملاً">
 
-  <label for="workerPhone">رقم الهاتف</label>
-  <input id="workerPhone" type="tel" placeholder="رقم الهاتف">
-
   <label for="workerMunicipality">البلدية</label>
   <input id="workerMunicipality" type="text" placeholder="البلدية">
 
@@ -165,7 +155,7 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
   <input id="workerAddress" type="text" placeholder="العنوان">
 
   <p style="color:#777;font-size:13px">
-   حقل الصورة محفوظ للمرحلة التالية؛ رفع الصور يحتاج إعداد مساحة تخزين وصلاحيات في Supabase.
+   رفع الصور سيكون في مرحلة لاحقة بعد إعداد مساحة التخزين.
   </p>
 
   <hr>
@@ -420,7 +410,6 @@ document.getElementById('accountForm').addEventListener('submit', async function
  try {
   if (mode === 'signup') {
    const fullName = document.getElementById('fullName').value.trim();
-   const phone = document.getElementById('phone').value.trim();
    const municipality = document.getElementById('municipality').value.trim();
 
    if (!fullName || !municipality) {
@@ -443,7 +432,6 @@ document.getElementById('accountForm').addEventListener('submit', async function
     options: {
      data: {
       full_name: fullName,
-      phone: phone,
       city: municipality,
       role: role,
       service: service
@@ -512,7 +500,6 @@ async function saveWorker() {
   }
 
   const name = document.getElementById('workerName').value.trim();
-  const phone = document.getElementById('workerPhone').value.trim();
   const municipality = document.getElementById('workerMunicipality').value.trim();
   const address = document.getElementById('workerAddress').value.trim();
 
@@ -528,8 +515,8 @@ async function saveWorker() {
    document.querySelectorAll('input[name="workerDays"]:checked')
   ).map(x => x.value);
 
-  if (!name || !phone || !municipality) {
-   throw new Error('يرجى إدخال الاسم ورقم الهاتف والبلدية.');
+  if (!name || !municipality) {
+   throw new Error('يرجى إدخال اسم العاملة والبلدية.');
   }
 
   if (!services.length) {
@@ -562,13 +549,11 @@ async function saveWorker() {
   btn.textContent = 'جارٍ حفظ العاملة...';
   workerMessage('جارٍ حفظ بيانات العاملة...', 'success');
 
-  // لا ننشئ ملفاً شخصياً أو حساب دخول للعاملة المضافة من الإدارة.
   const { data: worker, error: workerError } = await client
    .from('workers')
    .insert({
     profile_id: null,
     full_name: name,
-    phone: phone,
     bio: address ? 'العنوان: ' + address : null,
     experience_years: 0,
     city: 'غليزان',
@@ -624,7 +609,6 @@ async function saveWorker() {
 
   [
    'workerName',
-   'workerPhone',
    'workerMunicipality',
    'workerAddress',
    'workerStart',
