@@ -371,19 +371,21 @@ async function saveNewPassword() {
  }
 }
 
-/* التسجيل وتسجيل الدخول */
+
+/* =====================================
+   التسجيل وتسجيل الدخول
+===================================== */
+
 document.getElementById('accountForm').addEventListener('submit', async function(e) {
 
  e.preventDefault();
 
  const btn = document.getElementById('submitBtn');
-
  const email = document.getElementById('email').value.trim();
-
  const password = document.getElementById('password').value;
 
  if (!client) {
-  message('تعذر تحميل خدمة التسجيل. تحققي من اتصال الإنترنت.', 'error');
+  message('تعذر الاتصال بقاعدة البيانات.', 'error');
   return;
  }
 
@@ -397,84 +399,87 @@ document.getElementById('accountForm').addEventListener('submit', async function
   if (mode === 'signup') {
 
    const fullName = document.getElementById('fullName').value.trim();
-
    const phone = document.getElementById('phone').value.trim();
-
    const municipality = document.getElementById('municipality').value.trim();
 
-   if (!fullName) {
-    message('يرجى كتابة الاسم الكامل.', 'error');
+   if (!fullName || !municipality) {
+    message('يرجى إدخال الاسم الكامل والبلدية.', 'error');
     return;
    }
 
+   if (!email || password.length < 6) {
+    message('تحققي من البريد الإلكتروني وكلمة المرور.', 'error');
+    return;
+   }
+
+   const service = role === 'worker'
+    ? document.getElementById('service').value
+    : null;
+
    result = await client.auth.signUp({
-
-    email: email,
-
-    password: password,
-
+    email,
+    password,
     options: {
-
      data: {
       full_name: fullName,
       phone: phone,
-      municipality: municipality,
+      city: municipality,
       role: role,
-      service: role === 'worker'
-       ? document.getElementById('service').value
-       : ''
+      service: service
      }
-
     }
-
    });
 
    if (result.error) throw result.error;
 
    message(
-    'تم إرسال طلب إنشاء الحساب بنجاح.',
+    result.data.session
+     ? 'تم إنشاء الحساب بنجاح!'
+     : 'تم إنشاء الحساب. يرجى تأكيد البريد الإلكتروني إذا طُلب منك ذلك.',
     'success'
    );
 
   } else {
 
    result = await client.auth.signInWithPassword({
-
-    email: email,
-    password: password
-
+    email,
+    password
    });
 
    if (result.error) throw result.error;
 
-   message(
-    'تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.',
-    'success'
-   );
+   message('تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.', 'success');
 
-   const { data: { user } } = await client.auth.getUser();
+   const { data, error } = await client.auth.getUser();
 
-   if (user && user.email.toLowerCase() === 'chafiebounab@gmail.com') {
+   if (error) throw error;
+
+   if (
+    data.user &&
+    (data.user.email || '').toLowerCase() === 'chafiebounab@gmail.com'
+   ) {
 
     const admin = document.getElementById('adminDashboard');
 
-    admin.style.display = 'block';
-    admin.style.position = 'fixed';
-    admin.style.inset = '0';
-    admin.style.zIndex = '99999';
-    admin.style.overflow = 'auto';
+    if (admin) {
+     admin.style.display = 'block';
+     admin.style.position = 'fixed';
+     admin.style.inset = '0';
+     admin.style.zIndex = '99999';
+     admin.style.overflow = 'auto';
+    }
 
     const oldDashboard = document.getElementById('workerDashboard');
+
     if (oldDashboard) oldDashboard.remove();
    }
-
   }
 
  } catch(error) {
 
-  console.error(error);
+  console.error('Account error:', error);
 
-  message('حدث خطأ: ' + (error.message || 'تعذر إتمام العملية'), 'error');
+  message('حدث خطأ: ' + error.message, 'error');
 
  } finally {
 
@@ -484,20 +489,28 @@ document.getElementById('accountForm').addEventListener('submit', async function
    mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
 
  }
-
 });
 
-/* إضافة عاملة من لوحة الإدارة دون إنشاء حساب دخول لها */
+
+/* =====================================
+   إضافة عاملة من لوحة الإدارة
+===================================== */
+
 async function saveWorker() {
 
  const notice = document.getElementById('workerSaveNotice');
 
- const btn = document.querySelector('#adminDashboard button[onclick="saveWorker()"]');
+ const btn = document.querySelector(
+  '#adminDashboard button[onclick="saveWorker()"]'
+ );
 
- const say = (msg, color='red') => {
+ function say(msg, color = 'red') {
   notice.style.color = color;
   notice.textContent = msg;
- };
+ }
+
+ let profileId = null;
+ let workerId = null;
 
  try {
 
@@ -505,31 +518,48 @@ async function saveWorker() {
    throw new Error('تعذر الاتصال بقاعدة البيانات.');
   }
 
-  const { data: { user }, error: authError } = await client.auth.getUser();
+  // التأكد من حساب الإدارة
+  const { data: authData, error: authError } =
+   await client.auth.getUser();
 
   if (authError) throw authError;
 
-  if (!user || (user.email || '').toLowerCase() !== 'chafiebounab@gmail.com') {
-   throw new Error('يجب الدخول بحساب الإدارة لإضافة عاملة.');
+  const user = authData.user;
+
+  if (
+   !user ||
+   (user.email || '').toLowerCase() !== 'chafiebounab@gmail.com'
+  ) {
+   throw new Error('يجب الدخول بحساب الإدارة.');
   }
 
+  // قراءة البيانات
   const name = document.getElementById('workerName').value.trim();
   const phone = document.getElementById('workerPhone').value.trim();
-  const municipality = document.getElementById('workerMunicipality').value.trim();
+  const municipality =
+   document.getElementById('workerMunicipality').value.trim();
+
   const address = document.getElementById('workerAddress').value.trim();
 
-  const flexible = document.getElementById('workerFlexible').checked;
+  const flexible =
+   document.getElementById('workerFlexible').checked;
+
   const start = document.getElementById('workerStart').value;
   const end = document.getElementById('workerEnd').value;
 
   const services = [
-   ...document.querySelectorAll('input[name="workerServices"]:checked')
+   ...document.querySelectorAll(
+    'input[name="workerServices"]:checked'
+   )
   ].map(x => x.value);
 
   const days = [
-   ...document.querySelectorAll('input[name="workerDays"]:checked')
+   ...document.querySelectorAll(
+    'input[name="workerDays"]:checked'
+   )
   ].map(x => x.value);
 
+  // التحقق من البيانات
   if (!name || !phone || !municipality) {
    throw new Error('يرجى إدخال الاسم ورقم الهاتف والبلدية.');
   }
@@ -539,48 +569,15 @@ async function saveWorker() {
   }
 
   if (!days.length) {
-   throw new Error('اختاري يوم عمل واحداً على الأقل.');
+   throw new Error('اختاري أيام العمل.');
   }
 
   if (!flexible && (!start || !end)) {
-   throw new Error('حددي وقت البداية والنهاية أو اختاري التوقيت المرن.');
+   throw new Error('حددي وقت بداية ونهاية العمل.');
   }
 
-  const profileId = crypto.randomUUID();
-  const workerId = crypto.randomUUID();
-
-  if (btn) {
-   btn.disabled = true;
-   btn.textContent = 'جارٍ الحفظ...';
-  }
-
-  let r = await client.from('profiles').insert({
-   id: profileId,
-   full_name: name,
-   phone: phone,
-   city: 'غليزان',
-   role: 'worker'
-  });
-
-  if (r.error) {
-   throw new Error('تعذر حفظ الملف الشخصي: ' + r.error.message);
-  }
-
-  r = await client.from('workers').insert({
-   id: workerId,
-   profile_id: profileId,
-   bio: address ? 'العنوان: ' + address : null,
-   experience_years: 0,
-   city: 'غليزان',
-   municipality: municipality,
-   status: 'approved'
-  });
-
-  if (r.error) {
-   throw new Error(
-    'تعذر حفظ سجل العاملة: ' + r.error.message +
-    ' — راجعي جدول profiles قبل إعادة المحاولة.'
-   );
+  if (!flexible && start >= end) {
+   throw new Error('وقت نهاية العمل يجب أن يكون بعد وقت البداية.');
   }
 
   const serviceIds = {
@@ -589,39 +586,102 @@ async function saveWorker() {
    'تنظيف وطبخ': 3
   };
 
-  r = await client.from('worker_services').insert(
-   services.map(service => ({
-    worker_id: workerId,
-    service_id: serviceIds[service]
-   }))
-  );
+  for (const service of services) {
+   if (!serviceIds[service]) {
+    throw new Error('الخدمة المختارة غير معروفة.');
+   }
+  }
 
-  if (r.error) {
+  if (btn) {
+   btn.disabled = true;
+   btn.textContent = 'جارٍ حفظ العاملة...';
+  }
+
+  // إنشاء معرف الملف الشخصي
+  profileId = crypto.randomUUID();
+
+  // 1. حفظ الملف الشخصي
+  const profileResult = await client
+   .from('profiles')
+   .insert({
+    id: profileId,
+    full_name: name,
+    phone: phone,
+    city: municipality,
+    role: 'worker'
+   });
+
+  if (profileResult.error) {
    throw new Error(
-    'تعذر ربط الخدمات: ' + r.error.message +
-    ' — راجعي الجداول قبل إعادة المحاولة.'
+    'خطأ في حفظ الاسم والبيانات: ' +
+    profileResult.error.message
    );
   }
 
-  r = await client.from('worker_schedules').insert(
-   days.map(day => ({
-    worker_id: workerId,
-    day_of_week: day,
-    start_time: flexible ? null : start,
-    end_time: flexible ? null : end,
-    is_flexible: flexible
-   }))
-  );
+  // 2. حفظ بيانات العاملة
+  const workerResult = await client
+   .from('workers')
+   .insert({
+    profile_id: profileId,
+    bio: address ? 'العنوان: ' + address : null,
+    experience_years: 0,
+    city: 'غليزان',
+    municipality: municipality,
+    status: 'approved'
+   })
+   .select('id')
+   .single();
 
-  if (r.error) {
+  if (workerResult.error) {
    throw new Error(
-    'تعذر حفظ أوقات العمل: ' + r.error.message +
-    ' — راجعي الجداول قبل إعادة المحاولة.'
+    'خطأ في حفظ بيانات العاملة: ' +
+    workerResult.error.message
    );
   }
 
+  workerId = workerResult.data.id;
+
+  // 3. حفظ الخدمات
+  const serviceResult = await client
+   .from('worker_services')
+   .insert(
+    services.map(service => ({
+     worker_id: workerId,
+     service_id: serviceIds[service]
+    }))
+   );
+
+  if (serviceResult.error) {
+   throw new Error(
+    'خطأ في حفظ الخدمات: ' +
+    serviceResult.error.message
+   );
+  }
+
+  // 4. حفظ أيام وساعات العمل
+  const scheduleResult = await client
+   .from('worker_schedules')
+   .insert(
+    days.map(day => ({
+     worker_id: workerId,
+     day_of_week: day,
+     start_time: flexible ? null : start,
+     end_time: flexible ? null : end,
+     is_flexible: flexible
+    }))
+   );
+
+  if (scheduleResult.error) {
+   throw new Error(
+    'خطأ في حفظ أوقات العمل: ' +
+    scheduleResult.error.message
+   );
+  }
+
+  // نجاح العملية
   say('تم تسجيل العاملة بنجاح.', 'green');
 
+  // تفريغ الاستمارة
   [
    'workerName',
    'workerPhone',
@@ -636,14 +696,22 @@ async function saveWorker() {
   document.getElementById('workerFlexible').checked = false;
 
   document.querySelectorAll(
-   'input[name="workerServices"],input[name="workerDays"]'
-  ).forEach(x => x.checked = false);
+   'input[name="workerServices"], input[name="workerDays"]'
+  ).forEach(x => {
+   x.checked = false;
+  });
 
  } catch(error) {
 
-  console.error('saveWorker error:', error);
+  console.error('Save worker error:', error);
 
-  say('حدث خطأ: ' + (error.message || 'تعذر حفظ البيانات.'));
+  say('حدث خطأ: ' + error.message);
+
+  if (profileId && !workerId) {
+   console.warn(
+    'قد يكون الملف الشخصي قد حُفظ دون إنشاء سجل العاملة. راجعي قاعدة البيانات قبل إعادة المحاولة.'
+   );
+  }
 
  } finally {
 
@@ -655,9 +723,12 @@ async function saveWorker() {
  }
 }
 
-window.saveWorker = saveWorker;
 
-/* إتاحة الدوال للأزرار */
+/* =====================================
+   إتاحة الدوال للأزرار
+===================================== */
+
+window.saveWorker = saveWorker;
 window.openAccount = openAccount;
 window.closeAccount = closeAccount;
 window.setMode = setMode;
