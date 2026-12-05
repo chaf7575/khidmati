@@ -709,7 +709,8 @@ async function saveWorker() {
  }
 }
 
- async function loadWorkers() {
+
+async function loadWorkers() {
   const container = document.getElementById('workersList');
 
   if (!client) {
@@ -722,7 +723,7 @@ async function saveWorker() {
   try {
     const { data: workers, error } = await client
       .from('workers')
-      .select('id,full_name,city,municipality,bio,experience_years,status,created_at')
+      .select('id,full_name,city,municipality,bio,experience_years,status,created_at,photo_url')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -766,27 +767,19 @@ async function saveWorker() {
       const workerDays = (schedules || [])
         .filter(item => item.worker_id === worker.id);
 
-      const servicesText = workerServices.length
-        ? workerServices.join('، ')
-        : 'لم تحدد الخدمات';
-
-      const daysText = workerDays.length
-        ? workerDays.map(item => {
-            if (item.is_flexible) {
-              return item.day_of_week + ': توقيت مرن';
-            }
-
-            return item.day_of_week + ': ' +
-              (item.start_time || '').slice(0, 5) +
-              ' - ' +
-              (item.end_time || '').slice(0, 5);
-          }).join('<br>')
-        : 'لم يحدد التوقيت';
-
       const card = document.createElement('div');
       card.style.cssText =
         'background:#f7faf7;border:1px solid #dce9df;' +
         'border-radius:12px;padding:16px;margin:12px 0;';
+
+      if (worker.photo_url) {
+        const photo = document.createElement('img');
+        photo.src = worker.photo_url;
+        photo.alt = 'صورة العاملة';
+        photo.style.cssText =
+          'width:90px;height:90px;object-fit:cover;border-radius:50%;';
+        card.appendChild(photo);
+      }
 
       const heading = document.createElement('h3');
       heading.style.color = '#145c45';
@@ -800,13 +793,42 @@ async function saveWorker() {
       city.textContent = 'الولاية: ' + (worker.city || 'غير محددة');
 
       const serviceLine = document.createElement('p');
-      serviceLine.textContent = 'الخدمات: ' + servicesText;
+      serviceLine.textContent =
+        'الخدمات: ' + (workerServices.join('، ') || 'لم تحدد الخدمات');
 
       const scheduleLine = document.createElement('p');
-      scheduleLine.innerHTML = 'أوقات العمل:<br>' + daysText;
+      scheduleLine.textContent = 'أوقات العمل:';
+
+      workerDays.forEach(item => {
+        const line = document.createElement('div');
+        line.textContent = item.is_flexible
+          ? item.day_of_week + ': توقيت مرن'
+          : item.day_of_week + ': ' +
+            (item.start_time || '').slice(0, 5) + ' - ' +
+            (item.end_time || '').slice(0, 5);
+
+        scheduleLine.appendChild(line);
+      });
 
       const status = document.createElement('p');
       status.textContent = 'الحالة: ' + (worker.status || 'غير محددة');
+
+      const buttons = document.createElement('div');
+      buttons.style.cssText =
+        'display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;';
+
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.textContent = '✏️ تعديل';
+      editButton.onclick = () => editWorker(worker.id);
+
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.textContent = '🗑️ حذف';
+      deleteButton.style.background = '#a83232';
+      deleteButton.onclick = () => deleteWorker(worker.id);
+
+      buttons.append(editButton, deleteButton);
 
       card.append(
         heading,
@@ -814,7 +836,8 @@ async function saveWorker() {
         city,
         serviceLine,
         scheduleLine,
-        status
+        status,
+        buttons
       );
 
       container.appendChild(card);
@@ -822,11 +845,60 @@ async function saveWorker() {
 
   } catch (error) {
     console.error('Load workers error:', error);
-    container.textContent = 'حدث خطأ أثناء تحميل العاملات: ' + error.message;
-   }
+    container.textContent =
+   
+  } catch (error) {
+    console.error('Load workers error:', error);
+    container.textContent =
+      'حدث خطأ أثناء تحميل العاملات: ' + error.message;
+  }
 }
 
-window.saveWorker = saveWorker;
+async function deleteWorker(workerId) {
+  if (!confirm('هل أنت متأكدة من حذف هذه العاملة؟')) return;
+
+  try {
+    const { data: authData, error: authError } =
+      await client.auth.getUser();
+
+    if (authError) throw authError;
+
+    if (!authData.user ||
+        authData.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      throw new Error('يجب الدخول بحساب الإدارة.');
+    }
+
+    const { error: scheduleError } = await client
+      .from('worker_schedules')
+      .delete()
+      .eq('worker_id', workerId);
+
+    if (scheduleError) throw scheduleError;
+
+    const { error: servicesError } = await client
+      .from('worker_services')
+      .delete()
+      .eq('worker_id', workerId);
+
+    if (servicesError) throw servicesError;
+
+    const { error: workerError } = await client
+      .from('workers')
+      .delete()
+      .eq('id', workerId);
+
+    if (workerError) throw workerError;
+
+    alert('تم حذف العاملة بنجاح.');
+    await loadWorkers();
+
+  } catch (error) {
+    console.error('Delete worker error:', error);
+    alert('تعذر حذف العاملة: ' + error.message);
+  }
+}
+
+window.deleteWorker = deleteWorker;
 
 </script>
 
