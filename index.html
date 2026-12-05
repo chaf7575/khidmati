@@ -151,13 +151,15 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
   <label for="workerMunicipality">البلدية</label>
   <input id="workerMunicipality" type="text" placeholder="البلدية">
 
-  <label for="workerAddress">العنوان</label>
-  <input id="workerAddress" type="text" placeholder="العنوان">
+<label for="workerAddress">العنوان</label>
+<input id="workerAddress" type="text" placeholder="العنوان">
 
-  <p style="color:#777;font-size:13px">
-   رفع الصور سيكون في مرحلة لاحقة بعد إعداد مساحة التخزين.
-  </p>
-
+<label for="workerPhoto">📷 صورة العاملة (اختيارية)</label>
+<input
+  type="file"
+  id="workerPhoto"
+  accept="image/*"
+>
   <hr>
 
   <h3>🛠️ الخدمات التي تقدمها</h3>
@@ -511,6 +513,12 @@ document.getElementById('accountForm').addEventListener('submit', async function
   btn.textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
  }
 });
+<label for="workerPhoto">صورة العاملة (اختيارية)</label>
+<input
+  type="file"
+  id="workerPhoto"
+  accept="image/*"
+>
 
 async function saveWorker() {
  const btn = document.getElementById('saveWorkerBtn');
@@ -518,18 +526,13 @@ async function saveWorker() {
  let workerSaved = false;
 
  try {
-  if (!client) {
-   throw new Error('تعذر الاتصال بقاعدة البيانات.');
-  }
+  if (!client) throw new Error('تعذر الاتصال بقاعدة البيانات.');
 
-  const { data: authData, error: authError } =
-   await client.auth.getUser();
-
+  const { data: authData, error: authError } = await client.auth.getUser();
   if (authError) throw authError;
 
   const user = authData.user;
-
-  if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+  if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
    throw new Error('يجب الدخول بحساب الإدارة.');
   }
 
@@ -540,33 +543,28 @@ async function saveWorker() {
   const flexible = document.getElementById('workerFlexible').checked;
   const start = document.getElementById('workerStart').value;
   const end = document.getElementById('workerEnd').value;
+  const photoInput = document.getElementById('workerPhoto');
+  const photoFile = photoInput?.files?.[0];
 
-  const services = Array.from(
-   document.querySelectorAll('input[name="workerServices"]:checked')
-  ).map(x => x.value);
+  const services = [...document.querySelectorAll('input[name="workerServices"]:checked')]
+   .map(x => x.value);
 
-  const days = Array.from(
-   document.querySelectorAll('input[name="workerDays"]:checked')
-  ).map(x => x.value);
+  const days = [...document.querySelectorAll('input[name="workerDays"]:checked')]
+   .map(x => x.value);
 
-  if (!name || !municipality) {
-   throw new Error('يرجى إدخال اسم العاملة والبلدية.');
-  }
+  if (!name || !municipality) throw new Error('يرجى إدخال اسم العاملة والبلدية.');
+  if (!services.length) throw new Error('اختاري خدمة واحدة على الأقل.');
+  if (!days.length) throw new Error('اختاري أيام العمل.');
+  if (!flexible && (!start || !end)) throw new Error('حددي وقت بداية ونهاية العمل.');
+  if (!flexible && start >= end) throw new Error('وقت نهاية العمل يجب أن يكون بعد وقت البداية.');
 
-  if (!services.length) {
-   throw new Error('اختاري خدمة واحدة على الأقل.');
-  }
-
-  if (!days.length) {
-   throw new Error('اختاري أيام العمل.');
-  }
-
-  if (!flexible && (!start || !end)) {
-   throw new Error('حددي وقت بداية ونهاية العمل.');
-  }
-
-  if (!flexible && start >= end) {
-   throw new Error('وقت نهاية العمل يجب أن يكون بعد وقت البداية.');
+  if (photoFile) {
+   if (!photoFile.type.startsWith('image/')) {
+    throw new Error('الملف المختار ليس صورة.');
+   }
+   if (photoFile.size > 5 * 1024 * 1024) {
+    throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+   }
   }
 
   const serviceIds = {
@@ -575,7 +573,7 @@ async function saveWorker() {
    'تنظيف وطبخ': 3
   };
 
-  if (services.some(service => !serviceIds[service])) {
+  if (services.some(s => !serviceIds[s])) {
    throw new Error('الخدمة المختارة غير معروفة.');
   }
 
@@ -591,97 +589,100 @@ async function saveWorker() {
     bio: address ? 'العنوان: ' + address : null,
     experience_years: 0,
     city: 'غليزان',
-    municipality: municipality,
-    status: 'approved'
+    municipality,
+    status: 'approved',
+    photo_url: null
    })
    .select('id')
    .single();
 
-  if (workerError) {
-   throw new Error('تعذر حفظ بيانات العاملة: ' + workerError.message);
-  }
+  if (workerError) throw new Error(workerError.message);
 
   workerId = worker.id;
   workerSaved = true;
 
+  // رفع الصورة الاختيارية
+  if (photoFile) {
+   workerMessage('جارٍ رفع الصورة...', 'success');
+
+   const extension = (photoFile.name.split('.').pop() || 'jpg')
+    .toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+
+   const filePath = 'workers/' + workerId + '-' +
+    Date.now() + '.' + extension;
+
+   const { error: uploadError } = await client.storage
+    .from('worker-photos')
+    .upload(filePath, photoFile, {
+     cacheControl: '3600',
+     upsert: false
+    });
+
+   if (uploadError) throw new Error('تعذر رفع الصورة: ' + uploadError.message);
+
+   const { data: urlData } = client.storage
+    .from('worker-photos')
+    .getPublicUrl(filePath);
+
+   const { error: updateError } = await client
+    .from('workers')
+    .update({ photo_url: urlData.publicUrl })
+    .eq('id', workerId);
+
+   if (updateError) throw new Error('تعذر حفظ رابط الصورة: ' + updateError.message);
+  }
+
   const { error: servicesError } = await client
    .from('worker_services')
-   .insert(
-    services.map(service => ({
-     worker_id: workerId,
-     service_id: serviceIds[service]
-    }))
-   );
+   .insert(services.map(service => ({
+    worker_id: workerId,
+    service_id: serviceIds[service]
+   })));
 
-  if (servicesError) {
-   throw new Error(
-    'تم حفظ العاملة، لكن تعذر حفظ الخدمات. رقم العاملة: ' +
-    workerId + '. السبب: ' + servicesError.message
-   );
-  }
+  if (servicesError) throw new Error('تعذر حفظ الخدمات: ' + servicesError.message);
 
   const { error: schedulesError } = await client
    .from('worker_schedules')
-   .insert(
-    days.map(day => ({
-     worker_id: workerId,
-     day_of_week: day,
-     start_time: flexible ? null : start,
-     end_time: flexible ? null : end,
-     is_flexible: flexible
-    }))
-   );
+   .insert(days.map(day => ({
+    worker_id: workerId,
+    day_of_week: day,
+    start_time: flexible ? null : start,
+    end_time: flexible ? null : end,
+    is_flexible: flexible
+   })));
 
-  if (schedulesError) {
-   throw new Error(
-    'تم حفظ العاملة وخدماتها، لكن تعذر حفظ أوقات العمل. رقم العاملة: ' +
-    workerId + '. السبب: ' + schedulesError.message
-   );
-  }
+  if (schedulesError) throw new Error('تعذر حفظ أوقات العمل: ' + schedulesError.message);
 
-  workerMessage('تم تسجيل العاملة وخدماتها وأوقات عملها بنجاح.', 'success');
+  workerMessage('تم تسجيل العاملة وصورتها وخدماتها وأوقات عملها بنجاح.', 'success');
 
-  [
-   'workerName',
-   'workerMunicipality',
-   'workerAddress',
-   'workerStart',
-   'workerEnd'
-  ].forEach(id => {
-   document.getElementById(id).value = '';
-  });
+  ['workerName','workerMunicipality','workerAddress','workerStart','workerEnd']
+   .forEach(id => document.getElementById(id).value = '');
 
   document.getElementById('workerFlexible').checked = false;
+  if (photoInput) photoInput.value = '';
 
   document.querySelectorAll(
    'input[name="workerServices"], input[name="workerDays"]'
-  ).forEach(x => {
-   x.checked = false;
-  });
+  ).forEach(x => x.checked = false);
+
+  const allDays = document.getElementById('allWorkerDays');
+  if (allDays) allDays.checked = false;
+
+  if (typeof loadWorkers === 'function') await loadWorkers();
 
  } catch(error) {
   console.error('Save worker error:', error);
-
   workerMessage(
-   (workerSaved
-    ? 'العاملة أُضيفت جزئياً. لا تعيدي إضافتها قبل مراجعة الخدمات والأوقات. '
-    : '') +
+   (workerSaved ? 'تم إنشاء سجل العاملة، لكن لم تكتمل كل البيانات. لا تعيدي إضافتها قبل مراجعة السجل. ' : '') +
    'حدث خطأ: ' + error.message,
    'error'
   );
-
  } finally {
   btn.disabled = false;
   btn.textContent = 'حفظ العاملة';
  }
 }
 
-window.openAccount = openAccount;
-window.closeAccount = closeAccount;
-window.setMode = setMode;
-window.sendPasswordReset = sendPasswordReset;
-window.saveNewPassword = saveNewPassword;
-window.saveWorker = saveWorker;
  async function loadWorkers() {
   const container = document.getElementById('workersList');
 
