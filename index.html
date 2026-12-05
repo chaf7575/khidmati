@@ -186,6 +186,37 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
    <label><input type="checkbox" name="workerDays" value="الأربعاء"> الأربعاء</label>
    <label><input type="checkbox" name="workerDays" value="الخميس"> الخميس</label>
    <label><input type="checkbox" name="workerDays" value="الجمعة"> الجمعة</label>
+ 
+</div>
+
+<label>طريقة تحديد الوقت</label>
+<label class="check-line">
+  <input type="checkbox" id="workerFlexible">
+  توقيت مرن (دون تحديد ساعات ثابتة)
+</label>
+
+<div class="time-grid">
+  <div>
+    <label for="workerStart">من الساعة</label>
+    <input type="time" id="workerStart">
+  </div>
+  <div>
+    <label for="workerEnd">إلى الساعة</label>
+    <input type="time" id="workerEnd">
+  </div>
+</div>
+
+<hr>
+
+<button type="button" id="saveWorkerBtn" onclick="saveWorker()">
+  حفظ العاملة
+</button>
+
+<div id="workerMessage"></div>
+
+</div>
+</section>
+
 </div>
 
 <script>
@@ -792,8 +823,11 @@ async function saveWorker() {
   } catch (error) {
     console.error('Load workers error:', error);
     container.textContent = 'حدث خطأ أثناء تحميل العاملات: ' + error.message;
-  }
+   }
 }
+
+window.saveWorker = saveWorker;
+
 </script>
 
 </body>
