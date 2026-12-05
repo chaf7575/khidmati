@@ -170,7 +170,13 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
   <h3>🕒 توقيت العمل</h3>
   <label>أيام العمل</label>
 
-  <div class="check-grid">
+ 
+<div class="check-grid">
+   <label>
+     <input type="checkbox" id="allWorkerDays">
+     كل الأيام
+   </label>
+
    <label><input type="checkbox" name="workerDays" value="السبت"> السبت</label>
    <label><input type="checkbox" name="workerDays" value="الأحد"> الأحد</label>
    <label><input type="checkbox" name="workerDays" value="الإثنين"> الإثنين</label>
@@ -178,7 +184,28 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
    <label><input type="checkbox" name="workerDays" value="الأربعاء"> الأربعاء</label>
    <label><input type="checkbox" name="workerDays" value="الخميس"> الخميس</label>
    <label><input type="checkbox" name="workerDays" value="الجمعة"> الجمعة</label>
-  </div>
+</div>
+
+<script>
+const allDaysCheckbox = document.getElementById('allWorkerDays');
+const dayCheckboxes = document.querySelectorAll(
+  'input[name="workerDays"]'
+);
+
+allDaysCheckbox.addEventListener('change', function () {
+  dayCheckboxes.forEach(day => {
+    day.checked = this.checked;
+  });
+});
+
+dayCheckboxes.forEach(day => {
+  day.addEventListener('change', function () {
+    allDaysCheckbox.checked =
+      [...dayCheckboxes].every(item => item.checked);
+  });
+});
+</script>
+
 
   <label for="workerStart">وقت بداية العمل</label>
   <input id="workerStart" type="time">
