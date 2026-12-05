@@ -202,11 +202,17 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
   <p id="workerSaveNotice" class="notice" role="status" aria-live="polite"></p>
  </div>
 
- <div class="admin-card">
+<div class="admin-card">
   <h3>👩 العاملات المسجلات</h3>
-  <p>سيتم ربط قائمة العاملات المسجلات في الخطوة التالية.</p>
- </div>
 
+  <button type="button" onclick="loadWorkers()">
+    تحديث قائمة العاملات
+  </button>
+
+  <div id="workersList" style="margin-top:20px">
+    جارٍ تحميل العاملات...
+  </div>
+</div>
  <div class="admin-card">
   <h3>👥 الزبائن</h3>
   <p>إدارة حسابات الزبائن.</p>
@@ -464,6 +470,7 @@ document.getElementById('accountForm').addEventListener('submit', async function
    if (data.user && (data.user.email || '').toLowerCase() === ADMIN_EMAIL) {
     const admin = document.getElementById('adminDashboard');
     admin.style.display = 'block';
+    loadWorkers();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     closeAccount();
    }
@@ -648,6 +655,122 @@ window.setMode = setMode;
 window.sendPasswordReset = sendPasswordReset;
 window.saveNewPassword = saveNewPassword;
 window.saveWorker = saveWorker;
+ async function loadWorkers() {
+  const container = document.getElementById('workersList');
+
+  if (!client) {
+    container.textContent = 'تعذر الاتصال بقاعدة البيانات.';
+    return;
+  }
+
+  container.textContent = 'جارٍ تحميل العاملات...';
+
+  try {
+    const { data: workers, error } = await client
+      .from('workers')
+      .select('id,full_name,city,municipality,bio,experience_years,status,created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!workers || workers.length === 0) {
+      container.textContent = 'لا توجد عاملات مسجلات حالياً.';
+      return;
+    }
+
+    const { data: services, error: servicesError } = await client
+      .from('worker_services')
+      .select('worker_id,service_id');
+
+    if (servicesError) throw servicesError;
+
+    const { data: serviceNames, error: namesError } = await client
+      .from('services')
+      .select('id,name');
+
+    if (namesError) throw namesError;
+
+    const { data: schedules, error: schedulesError } = await client
+      .from('worker_schedules')
+      .select('worker_id,day_of_week,start_time,end_time,is_flexible');
+
+    if (schedulesError) throw schedulesError;
+
+    container.innerHTML = '';
+
+    workers.forEach(worker => {
+      const workerServices = (services || [])
+        .filter(item => item.worker_id === worker.id)
+        .map(item => {
+          const service = (serviceNames || []).find(
+            s => Number(s.id) === Number(item.service_id)
+          );
+          return service ? service.name : '';
+        })
+        .filter(Boolean);
+
+      const workerDays = (schedules || [])
+        .filter(item => item.worker_id === worker.id);
+
+      const servicesText = workerServices.length
+        ? workerServices.join('، ')
+        : 'لم تحدد الخدمات';
+
+      const daysText = workerDays.length
+        ? workerDays.map(item => {
+            if (item.is_flexible) {
+              return item.day_of_week + ': توقيت مرن';
+            }
+
+            return item.day_of_week + ': ' +
+              (item.start_time || '').slice(0, 5) +
+              ' - ' +
+              (item.end_time || '').slice(0, 5);
+          }).join('<br>')
+        : 'لم يحدد التوقيت';
+
+      const card = document.createElement('div');
+      card.style.cssText =
+        'background:#f7faf7;border:1px solid #dce9df;' +
+        'border-radius:12px;padding:16px;margin:12px 0;';
+
+      const heading = document.createElement('h3');
+      heading.style.color = '#145c45';
+      heading.textContent = worker.full_name || 'عاملة بدون اسم';
+
+      const municipality = document.createElement('p');
+      municipality.textContent =
+        'البلدية: ' + (worker.municipality || 'غير محددة');
+
+      const city = document.createElement('p');
+      city.textContent = 'الولاية: ' + (worker.city || 'غير محددة');
+
+      const serviceLine = document.createElement('p');
+      serviceLine.textContent = 'الخدمات: ' + servicesText;
+
+      const scheduleLine = document.createElement('p');
+      scheduleLine.innerHTML = 'أوقات العمل:<br>' + daysText;
+
+      const status = document.createElement('p');
+      status.textContent = 'الحالة: ' + (worker.status || 'غير محددة');
+
+      card.append(
+        heading,
+        municipality,
+        city,
+        serviceLine,
+        scheduleLine,
+        status
+      );
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error('Load workers error:', error);
+    container.textContent = 'حدث خطأ أثناء تحميل العاملات: ' + error.message;
+  }
+}
 </script>
 
 </body>
