@@ -546,19 +546,24 @@ document.getElementById('accountForm').addEventListener('submit', async function
 });
 
 
+
 async function saveWorker() {
  const btn = document.getElementById('saveWorkerBtn');
- let workerId = null;
+ let workerId = editingWorkerId || null;
  let workerSaved = false;
 
  try {
   if (!client) throw new Error('تعذر الاتصال بقاعدة البيانات.');
 
-  const { data: authData, error: authError } = await client.auth.getUser();
+  const { data: authData, error: authError } =
+   await client.auth.getUser();
+
   if (authError) throw authError;
 
   const user = authData.user;
-  if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+
+  if (!user ||
+      (user.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
    throw new Error('يجب الدخول بحساب الإدارة.');
   }
 
@@ -569,25 +574,43 @@ async function saveWorker() {
   const flexible = document.getElementById('workerFlexible').checked;
   const start = document.getElementById('workerStart').value;
   const end = document.getElementById('workerEnd').value;
+
   const photoInput = document.getElementById('workerPhoto');
   const photoFile = photoInput?.files?.[0];
 
-  const services = [...document.querySelectorAll('input[name="workerServices"]:checked')]
-   .map(x => x.value);
+  const services = [...document.querySelectorAll(
+   'input[name="workerServices"]:checked'
+  )].map(x => x.value);
 
-  const days = [...document.querySelectorAll('input[name="workerDays"]:checked')]
-   .map(x => x.value);
+  const days = [...document.querySelectorAll(
+   'input[name="workerDays"]:checked'
+  )].map(x => x.value);
 
-  if (!name || !municipality) throw new Error('يرجى إدخال اسم العاملة والبلدية.');
-  if (!services.length) throw new Error('اختاري خدمة واحدة على الأقل.');
-  if (!days.length) throw new Error('اختاري أيام العمل.');
-  if (!flexible && (!start || !end)) throw new Error('حددي وقت بداية ونهاية العمل.');
-  if (!flexible && start >= end) throw new Error('وقت نهاية العمل يجب أن يكون بعد وقت البداية.');
+  if (!name || !municipality) {
+   throw new Error('يرجى إدخال اسم العاملة والبلدية.');
+  }
+
+  if (!services.length) {
+   throw new Error('اختاري خدمة واحدة على الأقل.');
+  }
+
+  if (!days.length) {
+   throw new Error('اختاري أيام العمل.');
+  }
+
+  if (!flexible && (!start || !end)) {
+   throw new Error('حددي وقت بداية ونهاية العمل.');
+  }
+
+  if (!flexible && start >= end) {
+   throw new Error('وقت نهاية العمل يجب أن يكون بعد وقت البداية.');
+  }
 
   if (photoFile) {
    if (!photoFile.type.startsWith('image/')) {
     throw new Error('الملف المختار ليس صورة.');
    }
+
    if (photoFile.size > 5 * 1024 * 1024) {
     throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
    }
@@ -604,30 +627,47 @@ async function saveWorker() {
   }
 
   btn.disabled = true;
-  btn.textContent = 'جارٍ حفظ العاملة...';
-  workerMessage('جارٍ حفظ بيانات العاملة...', 'success');
+  btn.textContent = 'جارٍ الحفظ...';
 
-  const { data: worker, error: workerError } = await client
-   .from('workers')
-   .insert({
-    profile_id: null,
-    full_name: name,
-    bio: address ? 'العنوان: ' + address : null,
-    experience_years: 0,
-    city: 'غليزان',
-    municipality,
-    status: 'approved',
-    photo_url: null
-   })
-   .select('id')
-   .single();
+  workerMessage('جارٍ حفظ البيانات...', 'success');
 
-  if (workerError) throw new Error(workerError.message);
+  const workerData = {
+   full_name: name,
+   bio: address ? 'العنوان: ' + address : null,
+   city: 'غليزان',
+   municipality
+  };
 
-  workerId = worker.id;
+  // إضافة عاملة جديدة أو تحديث العاملة الحالية
+  if (workerId) {
+   const { error } = await client
+    .from('workers')
+    .update(workerData)
+    .eq('id', workerId);
+
+   if (error) throw error;
+
+  } else {
+   const { data: worker, error } = await client
+    .from('workers')
+    .insert({
+     ...workerData,
+     profile_id: null,
+     experience_years: 0,
+     status: 'approved',
+     photo_url: null
+    })
+    .select('id')
+    .single();
+
+   if (error) throw error;
+
+   workerId = worker.id;
+  }
+
   workerSaved = true;
 
-  // رفع الصورة الاختيارية
+  // رفع صورة جديدة عند اختيارها
   if (photoFile) {
    workerMessage('جارٍ رفع الصورة...', 'success');
 
@@ -644,19 +684,27 @@ async function saveWorker() {
      upsert: false
     });
 
-   if (uploadError) throw new Error('تعذر رفع الصورة: ' + uploadError.message);
+   if (uploadError) throw uploadError;
 
    const { data: urlData } = client.storage
     .from('worker-photos')
     .getPublicUrl(filePath);
 
-   const { error: updateError } = await client
+   const { error: photoError } = await client
     .from('workers')
     .update({ photo_url: urlData.publicUrl })
     .eq('id', workerId);
 
-   if (updateError) throw new Error('تعذر حفظ رابط الصورة: ' + updateError.message);
+   if (photoError) throw photoError;
   }
+
+  // حذف الخدمات القديمة ثم حفظ الخدمات الجديدة
+  const { error: oldServicesError } = await client
+   .from('worker_services')
+   .delete()
+   .eq('worker_id', workerId);
+
+  if (oldServicesError) throw oldServicesError;
 
   const { error: servicesError } = await client
    .from('worker_services')
@@ -665,7 +713,15 @@ async function saveWorker() {
     service_id: serviceIds[service]
    })));
 
-  if (servicesError) throw new Error('تعذر حفظ الخدمات: ' + servicesError.message);
+  if (servicesError) throw servicesError;
+
+  // حذف أوقات العمل القديمة ثم حفظ الجديدة
+  const { error: oldSchedulesError } = await client
+   .from('worker_schedules')
+   .delete()
+   .eq('worker_id', workerId);
+
+  if (oldSchedulesError) throw oldSchedulesError;
 
   const { error: schedulesError } = await client
    .from('worker_schedules')
@@ -677,14 +733,32 @@ async function saveWorker() {
     is_flexible: flexible
    })));
 
-  if (schedulesError) throw new Error('تعذر حفظ أوقات العمل: ' + schedulesError.message);
+  if (schedulesError) throw schedulesError;
 
-  workerMessage('تم تسجيل العاملة وصورتها وخدماتها وأوقات عملها بنجاح.', 'success');
+  const wasEditing = !!editingWorkerId;
 
-  ['workerName','workerMunicipality','workerAddress','workerStart','workerEnd']
-   .forEach(id => document.getElementById(id).value = '');
+  workerMessage(
+   wasEditing
+    ? 'تم تعديل بيانات العاملة بنجاح.'
+    : 'تم تسجيل العاملة بنجاح.',
+   'success'
+  );
+
+  // إعادة النموذج إلى وضع الإضافة
+  editingWorkerId = null;
+
+  [
+   'workerName',
+   'workerMunicipality',
+   'workerAddress',
+   'workerStart',
+   'workerEnd'
+  ].forEach(id => {
+   document.getElementById(id).value = '';
+  });
 
   document.getElementById('workerFlexible').checked = false;
+
   if (photoInput) photoInput.value = '';
 
   document.querySelectorAll(
@@ -694,21 +768,28 @@ async function saveWorker() {
   const allDays = document.getElementById('allWorkerDays');
   if (allDays) allDays.checked = false;
 
-  if (typeof loadWorkers === 'function') await loadWorkers();
+  btn.textContent = 'حفظ العاملة';
+
+  await loadWorkers();
 
  } catch(error) {
   console.error('Save worker error:', error);
+
   workerMessage(
-   (workerSaved ? 'تم إنشاء سجل العاملة، لكن لم تكتمل كل البيانات. لا تعيدي إضافتها قبل مراجعة السجل. ' : '') +
+   (workerSaved
+    ? 'تم حفظ سجل العاملة، لكن لم تكتمل جميع التحديثات. راجعي البيانات قبل إعادة المحاولة. '
+    : '') +
    'حدث خطأ: ' + error.message,
    'error'
   );
+
  } finally {
   btn.disabled = false;
-  btn.textContent = 'حفظ العاملة';
+  btn.textContent = editingWorkerId
+   ? 'حفظ التعديلات'
+   : 'حفظ العاملة';
  }
 }
-
 
 async function loadWorkers() {
   const container = document.getElementById('workersList');
@@ -854,6 +935,89 @@ async function loadWorkers() {
   }
 }
 
+let editingWorkerId = null;
+
+async function editWorker(workerId) {
+  try {
+    const { data: worker, error } = await client
+      .from('workers')
+      .select('*')
+      .eq('id', workerId)
+      .single();
+
+    if (error) throw error;
+
+    const { data: services, error: servicesError } = await client
+      .from('worker_services')
+      .select('service_id')
+      .eq('worker_id', workerId);
+
+    if (servicesError) throw servicesError;
+
+    const { data: schedules, error: schedulesError } = await client
+      .from('worker_schedules')
+      .select('*')
+      .eq('worker_id', workerId);
+
+    if (schedulesError) throw schedulesError;
+
+    document.getElementById('workerName').value = worker.full_name || '';
+    document.getElementById('workerMunicipality').value =
+      worker.municipality || '';
+
+    document.getElementById('workerAddress').value =
+      (worker.bio || '').replace(/^العنوان:\s*/, '');
+
+    document.querySelectorAll('input[name="workerServices"]')
+      .forEach(x => {
+        x.checked = (services || []).some(
+          s => Number(s.service_id) ===
+            ({'تنظيف المنزل':1,'الطبخ':2,'تنظيف وطبخ':3}[x.value])
+        );
+      });
+
+    document.querySelectorAll('input[name="workerDays"]')
+      .forEach(x => {
+        const schedule = (schedules || []).find(
+          s => s.day_of_week === x.value
+        );
+        x.checked = !!schedule;
+      });
+
+    const flexible = (schedules || []).some(s => s.is_flexible);
+    document.getElementById('workerFlexible').checked = flexible;
+
+    const firstSchedule = (schedules || []).find(s => !s.is_flexible);
+
+    document.getElementById('workerStart').value =
+      firstSchedule?.start_time?.slice(0,5) || '';
+
+    document.getElementById('workerEnd').value =
+      firstSchedule?.end_time?.slice(0,5) || '';
+
+    const allDays = document.getElementById('allWorkerDays');
+    if (allDays) {
+      allDays.checked = [...document.querySelectorAll(
+        'input[name="workerDays"]'
+      )].every(x => x.checked);
+    }
+
+    editingWorkerId = workerId;
+
+    const btn = document.getElementById('saveWorkerBtn');
+    btn.textContent = 'حفظ التعديلات';
+
+    document.getElementById('adminDashboard')
+      .scrollIntoView({ behavior: 'smooth' });
+
+    workerMessage('عدّلي البيانات ثم اضغطي حفظ التعديلات.', 'success');
+
+  } catch (error) {
+    console.error('Edit worker error:', error);
+    alert('تعذر تحميل بيانات العاملة: ' + error.message);
+  }
+}
+
 async function deleteWorker(workerId) {
   if (!confirm('هل أنت متأكدة من حذف هذه العاملة؟')) return;
 
@@ -894,11 +1058,14 @@ async function deleteWorker(workerId) {
 
   } catch (error) {
     console.error('Delete worker error:', error);
-    alert('تعذر حذف العاملة: ' + error.message);
+alert('تعذر حذف العاملة: ' + error.message);
   }
 }
 
+window.saveWorker = saveWorker;
+window.loadWorkers = loadWorkers;
 window.deleteWorker = deleteWorker;
+window.editWorker = editWorker;
 
 </script>
 
