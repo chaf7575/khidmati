@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>خدمتي - الخدمات المنزلية</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial;background:#fbf8f0;color:#20352b}
@@ -17,7 +17,6 @@ button:disabled{opacity:.6;cursor:wait}
 .hero h1{font-size:42px;line-height:1.5}
 .hero p{font-size:18px;line-height:2;max-width:650px}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.secondary{background:transparent;border:1px solid white}
 .section{padding:45px 8%;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:25px}
 .card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 20px #0000000d}
@@ -27,6 +26,7 @@ button:disabled{opacity:.6;cursor:wait}
 .close{position:absolute;left:12px;top:12px;background:#eee;color:#333;padding:7px 12px}
 label{display:block;margin:12px 0 6px;font-weight:bold}
 input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:15px}
+input[type=checkbox]{width:auto}
 .submit{width:100%;margin-top:18px}
 .tabs{display:flex;gap:8px;margin:15px 0}
 .tabs button{flex:1}
@@ -36,7 +36,16 @@ input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;fon
 .forgot{display:none;background:none;color:#145c45;padding:10px 0;text-decoration:underline;width:100%;margin-top:5px}
 #recoveryBox{display:none}
 footer{text-align:center;background:#103e30;color:white;padding:22px}
-@media(max-width:600px){.hero h1{font-size:30px}}
+.admin-wrap{direction:rtl;padding:25px;background:#f3f7f3;min-height:100vh;font-family:Arial}
+.admin-card{background:white;padding:20px;border-radius:14px;margin-top:20px}
+.admin-wrap input[type=text],.admin-wrap input[type=tel],.admin-wrap input[type=time]{width:100%;padding:12px;margin:8px 0}
+.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.admin-wrap .check-grid label,.admin-wrap .check-line{display:flex;align-items:center;gap:8px}
+.admin-wrap .check-grid input,.admin-wrap .check-line input{width:auto}
+@media(max-width:600px){
+ .hero h1{font-size:30px}
+ header{padding:15px 4%}
+}
 </style>
 </head>
 
@@ -44,7 +53,7 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
 
 <header>
  <div class="logo">خدمتي<span>.</span></div>
- <button onclick="openAccount('customer')">دخول / تسجيل</button>
+ <button type="button" onclick="openAccount('customer')">دخول / تسجيل</button>
 </header>
 
 <section class="hero">
@@ -52,7 +61,7 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
   <h1>وقتك ثمين…<br>خدمتي تساعدك في منزلك</h1>
   <p>منصة تربطك بعاملات لخدمات تنظيف المنزل والطبخ، بسهولة وثقة. نبدأ من ولاية غليزان.</p>
   <div class="actions">
-   <button onclick="openAccount('customer')">احجزي خدمة</button>
+   <button type="button" onclick="openAccount('customer')">احجزي خدمة</button>
   </div>
  </div>
 </section>
@@ -82,95 +91,159 @@ footer{text-align:center;background:#103e30;color:white;padding:22px}
 
 <div class="modal" id="modal">
  <div class="panel">
-
-  <button class="close" onclick="closeAccount()">✕</button>
-
+  <button class="close" type="button" onclick="closeAccount()">✕</button>
   <h2 id="formTitle">إنشاء حساب</h2>
 
   <div id="normalArea">
-
    <div class="tabs">
-    <button id="signupTab" onclick="setMode('signup')">حساب جديد</button>
-    <button id="loginTab" onclick="setMode('login')">دخول</button>
+    <button type="button" id="signupTab" onclick="setMode('signup')">حساب جديد</button>
+    <button type="button" id="loginTab" onclick="setMode('login')">دخول</button>
    </div>
 
    <form id="accountForm">
-
     <div id="signupFields">
+     <label for="fullName">الاسم الكامل</label>
+     <input id="fullName" autocomplete="name" placeholder="الاسم الكامل">
 
-     <label>الاسم الكامل</label>
-     <input id="fullName" placeholder="الاسم الكامل">
+     <label for="phone">رقم الهاتف</label>
+     <input id="phone" type="tel" autocomplete="tel" placeholder="رقم الهاتف">
 
-     <label>رقم الهاتف</label>
-     <input id="phone" type="tel" placeholder="رقم الهاتف">
-
-     <label>البلدية</label>
+     <label for="municipality">البلدية</label>
      <input id="municipality" placeholder="مثال: غليزان">
 
      <div id="workerService" style="display:none">
-      <label>الخدمة</label>
+      <label for="service">الخدمة</label>
       <select id="service">
        <option value="cleaning">تنظيف المنزل</option>
        <option value="cooking">الطبخ</option>
        <option value="both">تنظيف وطبخ</option>
       </select>
      </div>
-
     </div>
 
-    <label>البريد الإلكتروني</label>
-    <input id="email" type="email" required placeholder="البريد الإلكتروني">
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" type="email" required autocomplete="email" placeholder="البريد الإلكتروني">
 
-    <label>كلمة المرور</label>
-    <input id="password" type="password" required minlength="6" placeholder="6 أحرف على الأقل">
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل">
 
     <button class="submit" id="submitBtn" type="submit">إنشاء الحساب</button>
-
    </form>
 
-   <button class="forgot" id="forgotBtn" type="button" onclick="sendPasswordReset()">
-    نسيت كلمة المرور؟
-   </button>
-
+   <button class="forgot" id="forgotBtn" type="button" onclick="sendPasswordReset()">نسيت كلمة المرور؟</button>
   </div>
 
   <div id="recoveryBox">
-
    <p>أدخلي كلمة المرور الجديدة لحسابك.</p>
-
-   <label>كلمة المرور الجديدة</label>
+   <label for="newPassword">كلمة المرور الجديدة</label>
    <input id="newPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل">
-
-   <button class="submit" id="savePasswordBtn" onclick="saveNewPassword()">
-    حفظ كلمة المرور الجديدة
-   </button>
-
+   <button class="submit" id="savePasswordBtn" type="button" onclick="saveNewPassword()">حفظ كلمة المرور الجديدة</button>
   </div>
 
-  <div id="notice" class="notice"></div>
-
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
  </div>
 </div>
 
-<!-- تحميل مكتبة Supabase -->
+<!-- لوحة إدارة خدمتي -->
+<section id="adminDashboard" class="admin-wrap" style="display:none">
+ <h1 style="color:#17634b">🌿 لوحة إدارة خدمتي</h1>
+ <p>مرحباً بكِ في فضاء إدارة المنصة</p>
+
+ <div class="admin-card">
+  <h2 style="color:#17634b">👩 إضافة عاملة جديدة</h2>
+
+  <label for="workerName">الاسم واللقب</label>
+  <input id="workerName" type="text" placeholder="اسم العاملة كاملاً">
+
+  <label for="workerPhone">رقم الهاتف</label>
+  <input id="workerPhone" type="tel" placeholder="رقم الهاتف">
+
+  <label for="workerMunicipality">البلدية</label>
+  <input id="workerMunicipality" type="text" placeholder="البلدية">
+
+  <label for="workerAddress">العنوان</label>
+  <input id="workerAddress" type="text" placeholder="العنوان">
+
+  <p style="color:#777;font-size:13px">
+   حقل الصورة محفوظ للمرحلة التالية؛ رفع الصور يحتاج إعداد مساحة تخزين وصلاحيات في Supabase.
+  </p>
+
+  <hr>
+
+  <h3>🛠️ الخدمات التي تقدمها</h3>
+  <label class="check-line"><input type="checkbox" name="workerServices" value="تنظيف المنزل"> تنظيف المنزل</label>
+  <label class="check-line"><input type="checkbox" name="workerServices" value="الطبخ"> الطبخ</label>
+  <label class="check-line"><input type="checkbox" name="workerServices" value="تنظيف وطبخ"> تنظيف وطبخ</label>
+
+  <hr>
+
+  <h3>🕒 توقيت العمل</h3>
+  <label>أيام العمل</label>
+
+  <div class="check-grid">
+   <label><input type="checkbox" name="workerDays" value="السبت"> السبت</label>
+   <label><input type="checkbox" name="workerDays" value="الأحد"> الأحد</label>
+   <label><input type="checkbox" name="workerDays" value="الإثنين"> الإثنين</label>
+   <label><input type="checkbox" name="workerDays" value="الثلاثاء"> الثلاثاء</label>
+   <label><input type="checkbox" name="workerDays" value="الأربعاء"> الأربعاء</label>
+   <label><input type="checkbox" name="workerDays" value="الخميس"> الخميس</label>
+   <label><input type="checkbox" name="workerDays" value="الجمعة"> الجمعة</label>
+  </div>
+
+  <label for="workerStart">وقت بداية العمل</label>
+  <input id="workerStart" type="time">
+
+  <label for="workerEnd">وقت نهاية العمل</label>
+  <input id="workerEnd" type="time">
+
+  <label class="check-line">
+   <input type="checkbox" id="workerFlexible">
+   التوقيت مرن حسب الاتفاق
+  </label>
+
+  <p style="color:#777;font-size:13px">
+   يمكن تحديد أيام العمل وساعات التوفر لكل عاملة.
+  </p>
+
+  <button type="button" id="saveWorkerBtn" onclick="saveWorker()" style="width:100%;margin-top:15px">
+   حفظ العاملة
+  </button>
+
+  <p id="workerSaveNotice" class="notice" role="status" aria-live="polite"></p>
+ </div>
+
+ <div class="admin-card">
+  <h3>👩 العاملات المسجلات</h3>
+  <p>سيتم ربط قائمة العاملات المسجلات في الخطوة التالية.</p>
+ </div>
+
+ <div class="admin-card">
+  <h3>👥 الزبائن</h3>
+  <p>إدارة حسابات الزبائن.</p>
+ </div>
+
+ <div class="admin-card">
+  <h3>📋 الحجوزات</h3>
+  <p>متابعة طلبات الخدمات.</p>
+ </div>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = 'https://ltxeqqulfjsetkabrakx.supabase.co';
+'use strict';
 
+const SUPABASE_URL = 'https://ltxeqqulfjsetkabrakx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ms_0Bp8JxhahgYy_8hAVwQ_AfXxSmeb';
+const ADMIN_EMAIL = 'chafiebounab@gmail.com';
 
 let client = null;
 let role = 'customer';
 let mode = 'signup';
 
-/* الاتصال بقاعدة البيانات */
 try {
  if (window.supabase) {
-  client = window.supabase.createClient(
-   SUPABASE_URL,
-   SUPABASE_KEY
-  );
+  client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   console.log('Supabase connected');
  } else {
   console.error('Supabase library not loaded');
@@ -179,41 +252,35 @@ try {
  console.error('Supabase connection error:', error);
 }
 
-/* فتح نافذة الحساب */
-function openAccount(selectedRole) {
-
- role = selectedRole;
-
- document.getElementById('modal').style.display = 'flex';
-
- document.getElementById('normalArea').style.display = 'block';
-
- document.getElementById('recoveryBox').style.display = 'none';
-
- document.getElementById('workerService').style.display =
-  role === 'worker' ? 'block' : 'none';
-
- setMode('signup');
-}
-
-/* إغلاق النافذة */
-function closeAccount() {
- document.getElementById('modal').style.display = 'none';
-}
-
-/* إظهار الرسائل */
-function message(msg, type) {
-
+function message(msg, type = 'error') {
  const el = document.getElementById('notice');
-
  el.textContent = msg;
  el.className = 'notice ' + type;
  el.style.display = 'block';
 }
 
-/* التبديل بين التسجيل والدخول */
-function setMode(value) {
+function workerMessage(msg, type = 'error') {
+ const el = document.getElementById('workerSaveNotice');
+ el.textContent = msg;
+ el.className = 'notice ' + type;
+ el.style.display = 'block';
+}
 
+function openAccount(selectedRole = 'customer') {
+ role = selectedRole;
+ document.getElementById('modal').style.display = 'flex';
+ document.getElementById('normalArea').style.display = 'block';
+ document.getElementById('recoveryBox').style.display = 'none';
+ document.getElementById('workerService').style.display =
+  role === 'worker' ? 'block' : 'none';
+ setMode('signup');
+}
+
+function closeAccount() {
+ document.getElementById('modal').style.display = 'none';
+}
+
+function setMode(value) {
  mode = value;
 
  document.getElementById('normalArea').style.display = 'block';
@@ -225,17 +292,14 @@ function setMode(value) {
  document.getElementById('signupFields').style.display =
   mode === 'signup' ? 'block' : 'none';
 
- document.getElementById('signupTab').style.background =
-  mode === 'signup' ? '#145c45' : '#ddd';
+ const signupTab = document.getElementById('signupTab');
+ const loginTab = document.getElementById('loginTab');
 
- document.getElementById('signupTab').style.color =
-  mode === 'signup' ? 'white' : '#222';
+ signupTab.style.background = mode === 'signup' ? '#145c45' : '#ddd';
+ signupTab.style.color = mode === 'signup' ? 'white' : '#222';
 
- document.getElementById('loginTab').style.background =
-  mode === 'login' ? '#145c45' : '#ddd';
-
- document.getElementById('loginTab').style.color =
-  mode === 'login' ? 'white' : '#222';
+ loginTab.style.background = mode === 'login' ? '#145c45' : '#ddd';
+ loginTab.style.color = mode === 'login' ? 'white' : '#222';
 
  document.getElementById('submitBtn').textContent =
   mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
@@ -246,37 +310,30 @@ function setMode(value) {
  document.getElementById('notice').style.display = 'none';
 }
 
-/* إرسال رابط استعادة كلمة المرور */
 async function sendPasswordReset() {
-
  const email = document.getElementById('email').value.trim();
+ const btn = document.getElementById('forgotBtn');
 
  if (!email) {
-  message('اكتبي بريدك الإلكتروني أولاً.', 'error');
+  message('اكتبي بريدك الإلكتروني أولاً.');
   document.getElementById('email').focus();
   return;
  }
 
  if (!client) {
-  message('تعذر الاتصال بقاعدة البيانات. تحققي من الإنترنت.', 'error');
+  message('تعذر الاتصال بقاعدة البيانات. تحققي من الإنترنت.');
   return;
  }
-
- const btn = document.getElementById('forgotBtn');
 
  btn.disabled = true;
  btn.textContent = 'جارٍ إرسال الرابط...';
 
  try {
-
-  const redirectUrl =
-   window.location.origin + window.location.pathname;
+  const redirectUrl = window.location.origin + window.location.pathname;
 
   const { error } = await client.auth.resetPasswordForEmail(
    email,
-   {
-    redirectTo: redirectUrl
-   }
+   { redirectTo: redirectUrl }
   );
 
   if (error) throw error;
@@ -285,55 +342,26 @@ async function sendPasswordReset() {
    'إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط إعادة تعيين كلمة المرور. افحصي صندوق الوارد والرسائل غير المرغوب فيها.',
    'success'
   );
-
  } catch(error) {
-
   console.error(error);
-  message('تعذر إرسال الرابط: ' + error.message, 'error');
-
+  message('تعذر إرسال الرابط: ' + error.message);
  } finally {
-
   btn.disabled = false;
   btn.textContent = 'نسيت كلمة المرور؟';
  }
 }
 
-/* استقبال رابط استعادة كلمة المرور */
-if (client) {
-
- client.auth.onAuthStateChange((event, session) => {
-
-  if (event === 'PASSWORD_RECOVERY') {
-
-   document.getElementById('modal').style.display = 'flex';
-
-   document.getElementById('normalArea').style.display = 'none';
-
-   document.getElementById('recoveryBox').style.display = 'block';
-
-   document.getElementById('formTitle').textContent =
-    'تعيين كلمة مرور جديدة';
-
-   document.getElementById('notice').style.display = 'none';
-  }
-
- });
-}
-
-/* حفظ كلمة المرور الجديدة */
 async function saveNewPassword() {
-
  const password = document.getElementById('newPassword').value;
-
  const btn = document.getElementById('savePasswordBtn');
 
  if (password.length < 6) {
-  message('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.', 'error');
+  message('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.');
   return;
  }
 
  if (!client) {
-  message('تعذر الاتصال بقاعدة البيانات.', 'error');
+  message('تعذر الاتصال بقاعدة البيانات.');
   return;
  }
 
@@ -341,15 +369,10 @@ async function saveNewPassword() {
  btn.textContent = 'جارٍ الحفظ...';
 
  try {
-
-  const { error } = await client.auth.updateUser({
-   password: password
-  });
-
+  const { error } = await client.auth.updateUser({ password });
   if (error) throw error;
 
   document.getElementById('recoveryBox').style.display = 'none';
-
   document.getElementById('normalArea').style.display = 'block';
 
   setMode('login');
@@ -358,26 +381,28 @@ async function saveNewPassword() {
    'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
    'success'
   );
-
  } catch(error) {
-
   console.error(error);
-  message('تعذر تغيير كلمة المرور: ' + error.message, 'error');
-
+  message('تعذر تغيير كلمة المرور: ' + error.message);
  } finally {
-
   btn.disabled = false;
   btn.textContent = 'حفظ كلمة المرور الجديدة';
  }
 }
 
-
-/* =====================================
-   التسجيل وتسجيل الدخول
-===================================== */
+if (client) {
+ client.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+   document.getElementById('modal').style.display = 'flex';
+   document.getElementById('normalArea').style.display = 'none';
+   document.getElementById('recoveryBox').style.display = 'block';
+   document.getElementById('formTitle').textContent = 'تعيين كلمة مرور جديدة';
+   document.getElementById('notice').style.display = 'none';
+  }
+ });
+}
 
 document.getElementById('accountForm').addEventListener('submit', async function(e) {
-
  e.preventDefault();
 
  const btn = document.getElementById('submitBtn');
@@ -385,7 +410,7 @@ document.getElementById('accountForm').addEventListener('submit', async function
  const password = document.getElementById('password').value;
 
  if (!client) {
-  message('تعذر الاتصال بقاعدة البيانات.', 'error');
+  message('تعذر الاتصال بقاعدة البيانات.');
   return;
  }
 
@@ -393,22 +418,18 @@ document.getElementById('accountForm').addEventListener('submit', async function
  btn.textContent = 'يرجى الانتظار...';
 
  try {
-
-  let result;
-
   if (mode === 'signup') {
-
    const fullName = document.getElementById('fullName').value.trim();
    const phone = document.getElementById('phone').value.trim();
    const municipality = document.getElementById('municipality').value.trim();
 
    if (!fullName || !municipality) {
-    message('يرجى إدخال الاسم الكامل والبلدية.', 'error');
+    message('يرجى إدخال الاسم الكامل والبلدية.');
     return;
    }
 
    if (!email || password.length < 6) {
-    message('تحققي من البريد الإلكتروني وكلمة المرور.', 'error');
+    message('تحققي من البريد الإلكتروني وكلمة المرور.');
     return;
    }
 
@@ -416,7 +437,7 @@ document.getElementById('accountForm').addEventListener('submit', async function
     ? document.getElementById('service').value
     : null;
 
-   result = await client.auth.signUp({
+   const { data, error } = await client.auth.signUp({
     email,
     password,
     options: {
@@ -430,95 +451,55 @@ document.getElementById('accountForm').addEventListener('submit', async function
     }
    });
 
-   if (result.error) throw result.error;
+   if (error) throw error;
 
    message(
-    result.data.session
+    data.session
      ? 'تم إنشاء الحساب بنجاح!'
      : 'تم إنشاء الحساب. يرجى تأكيد البريد الإلكتروني إذا طُلب منك ذلك.',
     'success'
    );
 
   } else {
-
-   result = await client.auth.signInWithPassword({
+   const { error } = await client.auth.signInWithPassword({
     email,
     password
    });
 
-   if (result.error) throw result.error;
+   if (error) throw error;
 
    message('تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.', 'success');
 
-   const { data, error } = await client.auth.getUser();
+   const { data, error: userError } = await client.auth.getUser();
+   if (userError) throw userError;
 
-   if (error) throw error;
-
-   if (
-    data.user &&
-    (data.user.email || '').toLowerCase() === 'chafiebounab@gmail.com'
-   ) {
-
+   if (data.user && (data.user.email || '').toLowerCase() === ADMIN_EMAIL) {
     const admin = document.getElementById('adminDashboard');
-
-    if (admin) {
-     admin.style.display = 'block';
-     admin.style.position = 'fixed';
-     admin.style.inset = '0';
-     admin.style.zIndex = '99999';
-     admin.style.overflow = 'auto';
-    }
-
-    const oldDashboard = document.getElementById('workerDashboard');
-
-    if (oldDashboard) oldDashboard.remove();
+    admin.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeAccount();
    }
   }
 
  } catch(error) {
-
   console.error('Account error:', error);
-
-  message('حدث خطأ: ' + error.message, 'error');
-
+  message('حدث خطأ: ' + error.message);
  } finally {
-
   btn.disabled = false;
-
-  btn.textContent =
-   mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
-
+  btn.textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
  }
 });
 
-
-/* =====================================
-   إضافة عاملة من لوحة الإدارة
-===================================== */
-
 async function saveWorker() {
-
- const notice = document.getElementById('workerSaveNotice');
-
- const btn = document.querySelector(
-  '#adminDashboard button[onclick="saveWorker()"]'
- );
-
- function say(msg, color = 'red') {
-  notice.style.color = color;
-  notice.textContent = msg;
- }
-
- let profileId = null;
+ const btn = document.getElementById('saveWorkerBtn');
  let workerId = null;
+ let workerSaved = false;
 
  try {
-
   if (!client) {
    throw new Error('تعذر الاتصال بقاعدة البيانات.');
   }
 
-  // التأكد من حساب الإدارة
   const { data: authData, error: authError } =
    await client.auth.getUser();
 
@@ -526,40 +507,27 @@ async function saveWorker() {
 
   const user = authData.user;
 
-  if (
-   !user ||
-   (user.email || '').toLowerCase() !== 'chafiebounab@gmail.com'
-  ) {
+  if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
    throw new Error('يجب الدخول بحساب الإدارة.');
   }
 
-  // قراءة البيانات
   const name = document.getElementById('workerName').value.trim();
   const phone = document.getElementById('workerPhone').value.trim();
-  const municipality =
-   document.getElementById('workerMunicipality').value.trim();
-
+  const municipality = document.getElementById('workerMunicipality').value.trim();
   const address = document.getElementById('workerAddress').value.trim();
 
-  const flexible =
-   document.getElementById('workerFlexible').checked;
-
+  const flexible = document.getElementById('workerFlexible').checked;
   const start = document.getElementById('workerStart').value;
   const end = document.getElementById('workerEnd').value;
 
-  const services = [
-   ...document.querySelectorAll(
-    'input[name="workerServices"]:checked'
-   )
-  ].map(x => x.value);
+  const services = Array.from(
+   document.querySelectorAll('input[name="workerServices"]:checked')
+  ).map(x => x.value);
 
-  const days = [
-   ...document.querySelectorAll(
-    'input[name="workerDays"]:checked'
-   )
-  ].map(x => x.value);
+  const days = Array.from(
+   document.querySelectorAll('input[name="workerDays"]:checked')
+  ).map(x => x.value);
 
-  // التحقق من البيانات
   if (!name || !phone || !municipality) {
    throw new Error('يرجى إدخال الاسم ورقم الهاتف والبلدية.');
   }
@@ -586,222 +554,117 @@ async function saveWorker() {
    'تنظيف وطبخ': 3
   };
 
-  for (const service of services) {
-   if (!serviceIds[service]) {
-    throw new Error('الخدمة المختارة غير معروفة.');
-   }
+  if (services.some(service => !serviceIds[service])) {
+   throw new Error('الخدمة المختارة غير معروفة.');
   }
 
-  if (btn) {
-   btn.disabled = true;
-   btn.textContent = 'جارٍ حفظ العاملة...';
+  btn.disabled = true;
+  btn.textContent = 'جارٍ حفظ العاملة...';
+  workerMessage('جارٍ حفظ بيانات العاملة...', 'success');
+
+  // لا ننشئ ملفاً شخصياً أو حساب دخول للعاملة المضافة من الإدارة.
+  const { data: worker, error: workerError } = await client
+   .from('workers')
+   .insert({
+    profile_id: null,
+    full_name: name,
+    phone: phone,
+    bio: address ? 'العنوان: ' + address : null,
+    experience_years: 0,
+    city: 'غليزان',
+    municipality: municipality,
+    status: 'approved'
+   })
+   .select('id')
+   .single();
+
+  if (workerError) {
+   throw new Error('تعذر حفظ بيانات العاملة: ' + workerError.message);
   }
 
-  // إنشاء معرف الملف الشخصي
-  profileId = crypto.randomUUID();
+  workerId = worker.id;
+  workerSaved = true;
 
+  const { error: servicesError } = await client
+   .from('worker_services')
+   .insert(
+    services.map(service => ({
+     worker_id: workerId,
+     service_id: serviceIds[service]
+    }))
+   );
 
-  // 1. حفظ بيانات العاملة مباشرة في جدول workers
-  const workerResult = await client
-    .from('workers')
-    .insert({
-      profile_id: null,
-      full_name: name,
-      phone: phone,
-      bio: address ? 'العنوان: ' + address : null,
-      experience_years: 0,
-      city: 'غليزان',
-      municipality: municipality,
-      status: 'approved'
-    })
-    .select('id')
-    .single();
-
-  if (workerResult.error) {
-    throw new Error(
-      'خطأ في حفظ بيانات العاملة: ' +
-      workerResult.error.message
-    );
+  if (servicesError) {
+   throw new Error(
+    'تم حفظ العاملة، لكن تعذر حفظ الخدمات. رقم العاملة: ' +
+    workerId + '. السبب: ' + servicesError.message
+   );
   }
 
-  workerId = workerResult.data.id;
+  const { error: schedulesError } = await client
+   .from('worker_schedules')
+   .insert(
+    days.map(day => ({
+     worker_id: workerId,
+     day_of_week: day,
+     start_time: flexible ? null : start,
+     end_time: flexible ? null : end,
+     is_flexible: flexible
+    }))
+   );
 
-  // 2. حفظ الخدمات
-  const serviceResult = await client
-    .from('worker_services')
-    .insert(
-      services.map(service => ({
-        worker_id: workerId,
-        service_id: serviceIds[service]
-      }))
-    );
-
-  if (serviceResult.error) {
-    throw new Error(
-      'خطأ في حفظ الخدمات: ' +
-      serviceResult.error.message
-    );
+  if (schedulesError) {
+   throw new Error(
+    'تم حفظ العاملة وخدماتها، لكن تعذر حفظ أوقات العمل. رقم العاملة: ' +
+    workerId + '. السبب: ' + schedulesError.message
+   );
   }
 
-  // 3. حفظ أيام وساعات العمل
-  const scheduleResult = await client
-    .from('worker_schedules')
-    .insert(
-      days.map(day => ({
-        worker_id: workerId,
-        day_of_week: day,
-        start_time: flexible ? null : start,
-        end_time: flexible ? null : end,
-        is_flexible: flexible
-      }))
-    );
+  workerMessage('تم تسجيل العاملة وخدماتها وأوقات عملها بنجاح.', 'success');
 
-  if (scheduleResult.error) {
-    throw new Error(
-      'خطأ في حفظ أوقات العمل: ' +
-      scheduleResult.error.message
-    );
-  }
-
-  // نجاح العملية
-  say('تم تسجيل العاملة بنجاح.', 'green');
-
-  // تفريغ الاستمارة
   [
-    'workerName',
-    'workerPhone',
-    'workerMunicipality',
-    'workerAddress',
-    'workerStart',
-    'workerEnd'
+   'workerName',
+   'workerPhone',
+   'workerMunicipality',
+   'workerAddress',
+   'workerStart',
+   'workerEnd'
   ].forEach(id => {
-    document.getElementById(id).value = '';
+   document.getElementById(id).value = '';
   });
 
   document.getElementById('workerFlexible').checked = false;
 
   document.querySelectorAll(
-    'input[name="workerServices"], input[name="workerDays"]'
+   'input[name="workerServices"], input[name="workerDays"]'
   ).forEach(x => {
-    x.checked = false;
+   x.checked = false;
   });
 
-} catch(error) {
-
+ } catch(error) {
   console.error('Save worker error:', error);
-  say('حدث خطأ أثناء حفظ العاملة: ' + error.message);
 
-} finally {
+  workerMessage(
+   (workerSaved
+    ? 'العاملة أُضيفت جزئياً. لا تعيدي إضافتها قبل مراجعة الخدمات والأوقات. '
+    : '') +
+   'حدث خطأ: ' + error.message,
+   'error'
+  );
 
-  if (btn) {
-    btn.disabled = false;
-    btn.textContent = 'حفظ العاملة';
-  }
-
+ } finally {
+  btn.disabled = false;
+  btn.textContent = 'حفظ العاملة';
+ }
 }
-}
 
-/* =====================================
-   إتاحة الدوال للأزرار
-===================================== */
-
-window.saveWorker = saveWorker;
 window.openAccount = openAccount;
 window.closeAccount = closeAccount;
 window.setMode = setMode;
 window.sendPasswordReset = sendPasswordReset;
 window.saveNewPassword = saveNewPassword;
-
+window.saveWorker = saveWorker;
 </script>
-
-<!-- لوحة إدارة خدمتي -->
-<section id="adminDashboard" style="display:none;direction:rtl;padding:25px;background:#f3f7f3;min-height:100vh;font-family:Arial">
-
-  <h1 style="color:#17634b">🌿 لوحة إدارة خدمتي</h1>
-  <p>مرحباً بكِ في فضاء إدارة المنصة</p>
-
-  <div style="background:white;padding:20px;border-radius:14px;margin-top:20px">
-
-    <h2 style="color:#17634b">👩 إضافة عاملة جديدة</h2>
-
-    <label>الاسم واللقب</label>
-    <input id="workerName" type="text" placeholder="اسم العاملة كاملاً" style="width:100%;padding:12px;margin:8px 0">
-
-    <label>رقم الهاتف</label>
-    <input id="workerPhone" type="tel" placeholder="رقم الهاتف" style="width:100%;padding:12px;margin:8px 0">
-
-    <label>البلدية</label>
-    <input id="workerMunicipality" type="text" placeholder="البلدية" style="width:100%;padding:12px;margin:8px 0">
-
-    <label>العنوان</label>
-    <input id="workerAddress" type="text" placeholder="العنوان" style="width:100%;padding:12px;margin:8px 0">
-
-    <label>صورة العاملة</label>
-    <input id="workerPhoto" type="file" accept="image/*" style="width:100%;padding:12px;margin:8px 0">
-
-    <hr>
-
-    <h3>🛠️ الخدمات التي تقدمها</h3>
-
-    <label><input type="checkbox" name="workerServices" value="تنظيف المنزل"> تنظيف المنزل</label>
-    <label><input type="checkbox" name="workerServices" value="الطبخ"> الطبخ</label>
-    <label><input type="checkbox" name="workerServices" value="تنظيف وطبخ"> تنظيف وطبخ</label>
-
-    <hr>
-
-    <h3>🕒 توقيت العمل</h3>
-
-    <label>أيام العمل</label>
-
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0">
-      <label><input type="checkbox" name="workerDays" value="السبت"> السبت</label>
-      <label><input type="checkbox" name="workerDays" value="الأحد"> الأحد</label>
-      <label><input type="checkbox" name="workerDays" value="الإثنين"> الإثنين</label>
-      <label><input type="checkbox" name="workerDays" value="الثلاثاء"> الثلاثاء</label>
-      <label><input type="checkbox" name="workerDays" value="الأربعاء"> الأربعاء</label>
-      <label><input type="checkbox" name="workerDays" value="الخميس"> الخميس</label>
-      <label><input type="checkbox" name="workerDays" value="الجمعة"> الجمعة</label>
-    </div>
-
-    <label>وقت بداية العمل</label>
-    <input id="workerStart" type="time" style="width:100%;padding:12px;margin:8px 0">
-
-    <label>وقت نهاية العمل</label>
-    <input id="workerEnd" type="time" style="width:100%;padding:12px;margin:8px 0">
-
-    <label style="display:block;margin:12px 0">
-      <input type="checkbox" id="workerFlexible">
-      التوقيت مرن حسب الاتفاق
-    </label>
-
-    <p style="color:#777;font-size:13px">
-      يمكن تحديد أيام العمل وساعات التوفر لكل عاملة.
-    </p>
-
-    <button type="button" onclick="saveWorker()" style="width:100%;margin-top:15px">
-      حفظ العاملة
-    </button>
-
-    <p id="workerSaveNotice" style="white-space:pre-wrap"></p>
-
-  </div>
-
-  <div style="background:white;padding:20px;border-radius:14px;margin-top:20px">
-    <h3>👩 العاملات المسجلات</h3>
-    <p>سيتم ربط قائمة العاملات المسجلات في الخطوة التالية.</p>
-  </div>
-
-  <div style="background:white;padding:20px;border-radius:14px;margin-top:15px">
-    <h3>👥 الزبائن</h3>
-    <p>إدارة حسابات الزبائن.</p>
-  </div>
-
-  <div style="background:white;padding:20px;border-radius:14px;margin-top:15px">
-    <h3>📋 الحجوزات</h3>
-    <p>متابعة طلبات الخدمات.</p>
-  </div>
-
-</section>
 
 </body>
 </html>
