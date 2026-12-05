@@ -600,82 +600,67 @@ async function saveWorker() {
   // إنشاء معرف الملف الشخصي
   profileId = crypto.randomUUID();
 
-  // 1. حفظ الملف الشخصي
-  const profileResult = await client
-   .from('profiles')
-   .insert({
-    id: profileId,
-    full_name: name,
-    phone: phone,
-    city: municipality,
-    role: 'worker'
-   });
 
-  if (profileResult.error) {
-   throw new Error(
-    'خطأ في حفظ الاسم والبيانات: ' +
-    profileResult.error.message
-   );
-  }
-
-  // 2. حفظ بيانات العاملة
+  // 1. حفظ بيانات العاملة مباشرة في جدول workers
   const workerResult = await client
-   .from('workers')
-   .insert({
-    profile_id: profileId,
-    bio: address ? 'العنوان: ' + address : null,
-    experience_years: 0,
-    city: 'غليزان',
-    municipality: municipality,
-    status: 'approved'
-   })
-   .select('id')
-   .single();
+    .from('workers')
+    .insert({
+      profile_id: null,
+      full_name: name,
+      phone: phone,
+      bio: address ? 'العنوان: ' + address : null,
+      experience_years: 0,
+      city: 'غليزان',
+      municipality: municipality,
+      status: 'approved'
+    })
+    .select('id')
+    .single();
 
   if (workerResult.error) {
-   throw new Error(
-    'خطأ في حفظ بيانات العاملة: ' +
-    workerResult.error.message
-   );
+    throw new Error(
+      'خطأ في حفظ بيانات العاملة: ' +
+      workerResult.error.message
+    );
   }
 
   workerId = workerResult.data.id;
 
-  // 3. حفظ الخدمات
+  // 2. حفظ الخدمات
   const serviceResult = await client
-   .from('worker_services')
-   .insert(
-    services.map(service => ({
-     worker_id: workerId,
-     service_id: serviceIds[service]
-    }))
-   );
+    .from('worker_services')
+    .insert(
+      services.map(service => ({
+        worker_id: workerId,
+        service_id: serviceIds[service]
+      }))
+    );
 
   if (serviceResult.error) {
-   throw new Error(
-    'خطأ في حفظ الخدمات: ' +
-    serviceResult.error.message
-   );
+    throw new Error(
+      'خطأ في حفظ الخدمات: ' +
+      serviceResult.error.message
+    );
   }
 
-  // 4. حفظ أيام وساعات العمل
+  // 3. حفظ أيام وساعات العمل
   const scheduleResult = await client
-   .from('worker_schedules')
-   .insert(
-    days.map(day => ({
-     worker_id: workerId,
-     day_of_week: day,
-     start_time: flexible ? null : start,
-     end_time: flexible ? null : end,
-     is_flexible: flexible
-    }))
-   );
+    .from('worker_schedules')
+    .insert(
+      days.map(day => ({
+        worker_id: workerId,
+        day_of_week: day,
+        start_time: flexible ? null : start,
+        end_time: flexible ? null : end,
+        is_flexible: flexible
+      }))
+    );
 
   if (scheduleResult.error) {
-   throw new Error(
-    'خطأ في حفظ أوقات العمل: ' +
-    scheduleResult.error.message
-   );
+    throw new Error(
+      'خطأ في حفظ أوقات العمل: ' +
+      scheduleResult.error.message
+    );
   }
 
   // نجاح العملية
@@ -683,46 +668,38 @@ async function saveWorker() {
 
   // تفريغ الاستمارة
   [
-   'workerName',
-   'workerPhone',
-   'workerMunicipality',
-   'workerAddress',
-   'workerStart',
-   'workerEnd'
+    'workerName',
+    'workerPhone',
+    'workerMunicipality',
+    'workerAddress',
+    'workerStart',
+    'workerEnd'
   ].forEach(id => {
-   document.getElementById(id).value = '';
+    document.getElementById(id).value = '';
   });
 
   document.getElementById('workerFlexible').checked = false;
 
   document.querySelectorAll(
-   'input[name="workerServices"], input[name="workerDays"]'
+    'input[name="workerServices"], input[name="workerDays"]'
   ).forEach(x => {
-   x.checked = false;
+    x.checked = false;
   });
 
- } catch(error) {
+} catch(error) {
 
   console.error('Save worker error:', error);
+  say('حدث خطأ أثناء حفظ العاملة: ' + error.message);
 
-  say('حدث خطأ: ' + error.message);
-
-  if (profileId && !workerId) {
-   console.warn(
-    'قد يكون الملف الشخصي قد حُفظ دون إنشاء سجل العاملة. راجعي قاعدة البيانات قبل إعادة المحاولة.'
-   );
-  }
-
- } finally {
+} finally {
 
   if (btn) {
-   btn.disabled = false;
-   btn.textContent = 'حفظ العاملة';
+    btn.disabled = false;
+    btn.textContent = 'حفظ العاملة';
   }
 
- }
 }
-
+}
 
 /* =====================================
    إتاحة الدوال للأزرار
