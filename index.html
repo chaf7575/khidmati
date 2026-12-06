@@ -1054,16 +1054,20 @@ async function deleteWorker(workerId) {
 
     if (servicesError) throw servicesError;
 
-    const { error: workerError } = await client
-      .from('workers')
-      .delete()
-      .eq('id', workerId);
+   const { data: deletedWorker, error: workerError } = await client
+  .from('workers')
+  .delete()
+  .eq('id', workerId)
+  .select('id');
 
-    if (workerError) throw workerError;
+if (workerError) throw workerError;
 
-    alert('تم حذف العاملة بنجاح.');
-    await loadWorkers();
+if (!deletedWorker || deletedWorker.length === 0) {
+  throw new Error('لم يُحذف السجل من قاعدة البيانات. تحققي من صلاحيات الحذف.');
+}
 
+alert('تم حذف العاملة بنجاح.');
+await loadWorkers();
   } catch (error) {
     console.error('Delete worker error:', error);
 alert('تعذر حذف العاملة: ' + error.message);
