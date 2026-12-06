@@ -909,7 +909,14 @@ async function loadWorkers() {
       deleteButton.type = 'button';
       deleteButton.textContent = '🗑️ حذف';
       deleteButton.style.background = '#a83232';
-      deleteButton.onclick = () => deleteWorker(worker.id);
+     deleteButton.addEventListener('click', function () {
+  if (typeof window.deleteWorker !== 'function') {
+    alert('دالة الحذف غير متاحة. أعيدي تحميل الصفحة.');
+    return;
+  }
+
+  window.deleteWorker(worker.id);
+});
 
       buttons.append(editButton, deleteButton);
 
