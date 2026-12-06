@@ -879,19 +879,87 @@ async function loadWorkers() {
       serviceLine.textContent =
         'الخدمات: ' + (workerServices.join('، ') || 'لم تحدد الخدمات');
 
-      const scheduleLine = document.createElement('p');
-      scheduleLine.textContent = 'أوقات العمل:';
+     
+const scheduleLine = document.createElement('div');
+scheduleLine.style.cssText = 'margin:12px 0;';
 
-      workerDays.forEach(item => {
-        const line = document.createElement('div');
-        line.textContent = item.is_flexible
-          ? item.day_of_week + ': توقيت مرن'
-          : item.day_of_week + ': ' +
-            (item.start_time || '').slice(0, 5) + ' - ' +
-            (item.end_time || '').slice(0, 5);
+const scheduleTitle = document.createElement('p');
+scheduleTitle.textContent = 'أيام العمل';
+scheduleTitle.style.cssText =
+  'font-weight:bold;color:#145c45;margin-bottom:10px;';
 
-        scheduleLine.appendChild(line);
-      });
+scheduleLine.appendChild(scheduleTitle);
+
+const dayOrder = [
+  'السبت', 'الأحد', 'الإثنين', 'الثلاثاء',
+  'الأربعاء', 'الخميس', 'الجمعة'
+];
+
+const orderedDays = [...workerDays].sort(
+  (a, b) => dayOrder.indexOf(a.day_of_week) -
+            dayOrder.indexOf(b.day_of_week)
+);
+
+const allWeek = dayOrder.every(day =>
+  orderedDays.some(item => item.day_of_week === day)
+);
+
+function getTime(item) {
+  return item.is_flexible
+    ? 'توقيت مرن'
+    : (item.start_time || '').slice(0, 5) +
+      ' - ' +
+      (item.end_time || '').slice(0, 5);
+}
+
+if (allWeek) {
+  const badge = document.createElement('span');
+  badge.textContent = '✓ متاحة طوال الأسبوع';
+  badge.style.cssText =
+    'display:inline-block;background:#e4f2e8;color:#17634b;' +
+    'padding:8px 14px;border-radius:20px;font-weight:bold;';
+  scheduleLine.appendChild(badge);
+
+  const times = [...new Set(orderedDays.map(getTime))];
+
+  if (times.length === 1) {
+    const time = document.createElement('p');
+    time.textContent = 'التوقيت: ' + times[0];
+    time.style.color = '#777';
+    scheduleLine.appendChild(time);
+  } else {
+    orderedDays.forEach(item => {
+      const line = document.createElement('p');
+      line.textContent = item.day_of_week + ': ' + getTime(item);
+      line.style.cssText = 'margin:5px 0;color:#777;font-size:13px;';
+      scheduleLine.appendChild(line);
+    });
+  }
+
+} else {
+  const daysWrap = document.createElement('div');
+  daysWrap.style.cssText =
+    'display:flex;flex-wrap:wrap;gap:7px;';
+
+  orderedDays.forEach(item => {
+    const badge = document.createElement('span');
+    badge.textContent = item.day_of_week;
+    badge.style.cssText =
+      'background:#e4f2e8;color:#17634b;padding:7px 12px;' +
+      'border-radius:18px;font-size:13px;font-weight:bold;';
+    daysWrap.appendChild(badge);
+  });
+
+  scheduleLine.appendChild(daysWrap);
+
+  orderedDays.forEach(item => {
+    const line = document.createElement('p');
+    line.textContent = item.day_of_week + ': ' + getTime(item);
+    line.style.cssText = 'margin:5px 0;color:#777;font-size:13px;';
+    scheduleLine.appendChild(line);
+  });
+}
+
 
       const status = document.createElement('p');
       status.textContent = 'الحالة: ' + (worker.status || 'غير محددة');
