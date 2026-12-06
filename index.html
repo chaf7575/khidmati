@@ -550,7 +550,12 @@ document.getElementById('accountForm').addEventListener('submit', async function
 
 async function saveWorker() {
  const btn = document.getElementById('saveWorkerBtn');
- let workerId = editingWorkerId || null;
+let workerId = editingWorkerId || null;
+
+if (window.workerEditMode === true && !workerId) {
+  workerMessage('تعذر تحديد العاملة المراد تعديلها. أغلقي التعديل وافتحيه من جديد.', 'error');
+  return;
+}
  let workerSaved = false;
 
  try {
@@ -740,7 +745,7 @@ async function saveWorker() {
   const wasEditing = !!editingWorkerId;
 
   editingWorkerId = null;
-
+window.workerEditMode = false;
   workerMessage(
    wasEditing
     ? 'تم تعديل بيانات العاملة بنجاح.'
@@ -998,6 +1003,7 @@ async function editWorker(workerId) {
     }
 
     editingWorkerId = workerId;
+   window.workerEditMode = true;
 
     const btn = document.getElementById('saveWorkerBtn');
     btn.textContent = 'حفظ التعديلات';
