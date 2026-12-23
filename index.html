@@ -4,1150 +4,1317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>خدمتي - الخدمات المنزلية</title>
+<meta name="theme-color" content="#145c45">
+<title>خدمتي | الخدمات المنزلية</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+:root{
+--green:#145c45;
+--deep:#103e30;
+--gold:#c8a45d;
+--cream:#fbf8f0;
+--ink:#20352b;
+--muted:#718078;
+--line:#e4e9e3;
+--white:#fff;
+--red:#a83232;
+}
+
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#fbf8f0;color:#20352b}
-header{background:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:28px;font-weight:bold;color:#145c45}
-.logo span{color:#c8a45d}
-button{border:0;border-radius:10px;padding:13px 22px;background:#145c45;color:white;font-weight:bold;cursor:pointer;font-size:15px}
-button:disabled{opacity:.6;cursor:wait}
-.hero{background:linear-gradient(120deg,#103e30,#1c7656);color:white;padding:75px 8%;min-height:390px}
-.hero h1{font-size:42px;line-height:1.5}
-.hero p{font-size:18px;line-height:2;max-width:650px}
-.section{padding:45px 8%;text-align:center}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:25px}
-.card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 20px #0000000d}
-.card h3{color:#145c45}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:center;justify-content:center;padding:15px}
-.panel{background:white;padding:25px;border-radius:18px;width:min(100%,450px);max-height:90vh;overflow:auto;position:relative}
-.close{position:absolute;left:12px;top:12px;background:#eee;color:#333;padding:7px 12px}
-label{display:block;margin:12px 0 6px;font-weight:bold}
-input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:15px}
-input[type=checkbox]{width:auto}
-.submit{width:100%;margin-top:18px}
-.tabs{display:flex;gap:8px;margin:15px 0}
+
+html{scroll-behavior:smooth}
+
+body{
+margin:0;
+font-family:Tahoma,Arial,sans-serif;
+background:var(--cream);
+color:var(--ink)
+}
+
+button,input,select,textarea{font:inherit}
+
+button{
+border:0;
+border-radius:12px;
+padding:12px 18px;
+background:var(--green);
+color:#fff;
+font-weight:bold;
+cursor:pointer;
+transition:.2s
+}
+
+button:hover{filter:brightness(1.08)}
+
+button:disabled{
+opacity:.55;
+cursor:wait
+}
+
+button.secondary{
+background:#e9f1eb;
+color:var(--green)
+}
+
+button.gold{
+background:var(--gold);
+color:#fff
+}
+
+button.danger{background:var(--red)}
+
+input,select,textarea{
+width:100%;
+padding:12px;
+border:1px solid #d8e0d8;
+border-radius:10px;
+background:#fff;
+color:var(--ink);
+outline:none
+}
+
+input:focus,select:focus,textarea:focus{
+border-color:var(--green);
+box-shadow:0 0 0 3px #145c4515
+}
+
+textarea{
+min-height:90px;
+resize:vertical
+}
+
+label{
+display:block;
+font-weight:bold;
+margin:12px 0 6px
+}
+
+header{
+position:sticky;
+top:0;
+z-index:10;
+background:#ffffffed;
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--line);
+padding:13px 6%;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:15px
+}
+
+.logo{
+font-size:27px;
+font-weight:bold;
+color:var(--green);
+text-decoration:none
+}
+
+.logo span{color:var(--gold)}
+
+.nav{
+display:flex;
+align-items:center;
+gap:10px
+}
+
+.hero{
+background:linear-gradient(120deg,#103e30,#1c7656);
+color:#fff;
+padding:75px 8%;
+min-height:390px;
+display:flex;
+align-items:center;
+position:relative;
+overflow:hidden
+}
+
+.hero:after{
+content:"";
+position:absolute;
+width:360px;
+height:360px;
+border:1px solid #ffffff22;
+border-radius:50%;
+left:-90px;
+top:-110px;
+box-shadow:
+0 0 0 35px #ffffff08,
+0 0 0 75px #ffffff06
+}
+
+.hero-inner{
+max-width:720px;
+position:relative;
+z-index:1
+}
+
+.hero h1{
+font-size:clamp(30px,5vw,48px);
+line-height:1.5;
+margin:0 0 12px
+}
+
+.hero p{
+font-size:18px;
+line-height:2;
+color:#e5f0e9
+}
+
+.hero-actions{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin-top:25px
+}
+
+.section{
+padding:55px 7%;
+max-width:1250px;
+margin:auto
+}
+
+.section-head{
+text-align:center;
+margin-bottom:25px
+}
+
+.section-head h2{
+color:var(--green);
+font-size:28px
+}
+
+.section-head p{
+color:var(--muted);
+line-height:1.8
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+gap:18px
+}
+
+.service-card,
+.worker-card,
+.admin-card{
+background:#fff;
+border:1px solid var(--line);
+border-radius:18px;
+padding:22px;
+box-shadow:0 8px 25px #173c2510
+}
+
+.service-card{text-align:center}
+
+.service-icon{font-size:42px}
+
+.service-card h3{color:var(--green)}
+
+.service-card p{
+color:var(--muted);
+line-height:1.8
+}
+
+.filters{
+display:grid;
+grid-template-columns:1fr 1fr auto;
+gap:12px;
+max-width:850px;
+margin:20px auto 28px
+}
+
+.workers-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:18px
+}
+
+.worker-card{
+padding:0;
+overflow:hidden
+}
+
+.worker-photo{
+width:100%;
+height:210px;
+object-fit:cover;
+background:#edf2ed;
+display:block
+}
+
+.worker-body{padding:18px}
+
+.worker-body h3{
+margin:0 0 8px;
+color:var(--green)
+}
+
+.muted{
+color:var(--muted);
+font-size:14px;
+line-height:1.8
+}
+
+.pills{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+margin:10px 0
+}
+
+.pill{
+display:inline-block;
+background:#e9f3eb;
+color:var(--green);
+border-radius:30px;
+padding:6px 10px;
+font-size:12px;
+font-weight:bold
+}
+
+.worker-actions{
+display:flex;
+gap:8px;
+margin-top:14px
+}
+
+.worker-actions button{flex:1}
+
+footer{
+background:var(--deep);
+color:#fff;
+text-align:center;
+padding:25px;
+line-height:1.8
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:#0009;
+z-index:30;
+align-items:center;
+justify-content:center;
+padding:14px
+}
+
+.modal.open{display:flex}
+
+.panel{
+background:#fff;
+border-radius:18px;
+padding:24px;
+width:min(100%,480px);
+max-height:92vh;
+overflow:auto;
+position:relative
+}
+
+.close{
+position:absolute;
+left:14px;
+top:14px;
+background:#f0f2ef;
+color:#333;
+padding:7px 12px
+}
+
+.panel h2{
+color:var(--green);
+margin:5px 35px 15px 0
+}
+
+.tabs{
+display:flex;
+gap:8px;
+margin:15px 0
+}
+
 .tabs button{flex:1}
-.notice{display:none;padding:12px;margin-top:14px;border-radius:9px;line-height:1.7;white-space:pre-wrap}
-.error{display:block;background:#fff0ed;color:#9b3020}
-.success{display:block;background:#eaf7ee;color:#17613b}
-.forgot{display:none;background:none;color:#145c45;padding:10px 0;text-decoration:underline;width:100%;margin-top:5px}
-#recoveryBox{display:none}
-footer{text-align:center;background:#103e30;color:white;padding:22px}
-.admin-wrap{direction:rtl;padding:25px;background:#f3f7f3;min-height:100vh;font-family:Arial}
-.admin-card{background:white;padding:20px;border-radius:14px;margin-top:20px}
-.admin-wrap input[type=text],.admin-wrap input[type=time]{width:100%;padding:12px;margin:8px 0}
-.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-.admin-wrap .check-grid label,.admin-wrap .check-line{display:flex;align-items:center;gap:8px}
-.admin-wrap .check-grid input,.admin-wrap .check-line input{width:auto}
-@media(max-width:600px){
- .hero h1{font-size:30px}
- header{padding:15px 4%}
+
+.submit{
+width:100%;
+margin-top:16px
+}
+
+.notice{
+display:none;
+padding:12px;
+margin-top:14px;
+border-radius:10px;
+line-height:1.7;
+white-space:pre-wrap
+}
+
+.notice.show{display:block}
+
+.notice.error{
+background:#fff0ed;
+color:#9b3020
+}
+
+.notice.success{
+background:#eaf7ee;
+color:#17613b
+}
+
+.link-button{
+background:none;
+color:var(--green);
+padding:8px;
+text-decoration:underline;
+width:100%
+}
+
+.hidden{display:none!important}
+
+.admin-wrap{
+display:none;
+padding:28px 6%;
+background:#f1f6f1;
+min-height:100vh
+}
+
+.admin-top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+flex-wrap:wrap
+}
+
+.admin-wrap h1,
+.admin-wrap h2,
+.admin-wrap h3{
+color:var(--green)
+}
+
+.admin-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:18px;
+margin-top:20px
+}
+
+.admin-card{margin:0}
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:0 12px
+}
+
+.check-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:8px;
+margin:10px 0
+}
+
+.check-line{
+display:flex;
+align-items:center;
+gap:8px;
+font-weight:normal;
+margin:7px 0
+}
+
+.check-line input{width:auto}
+
+.time-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px
+}
+
+.worker-admin-card{
+border:1px solid var(--line);
+border-radius:13px;
+padding:14px;
+margin:12px 0;
+background:#fbfdfb
+}
+
+.worker-admin-card img{
+width:75px;
+height:75px;
+object-fit:cover;
+border-radius:50%;
+float:right;
+margin-left:12px
+}
+
+.worker-admin-card:after{
+content:"";
+display:block;
+clear:both
+}
+
+.small-actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:12px
+}
+
+.small-actions button{
+padding:9px 13px;
+font-size:13px
+}
+
+.status{font-weight:bold}
+
+.booking-row{
+padding:13px;
+border:1px solid var(--line);
+border-radius:12px;
+margin:10px 0;
+background:#fff
+}
+
+.empty{
+text-align:center;
+padding:25px;
+color:var(--muted);
+background:#fff;
+border-radius:12px
+}
+
+@media(max-width:650px){
+header{padding:12px 4%}
+.logo{font-size:23px}
+.nav{gap:6px}
+.nav button{padding:10px 12px;font-size:13px}
+.hero{padding:55px 6%;min-height:350px}
+.section{padding:40px 5%}
+.filters{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.admin-wrap{padding:20px 4%}
+.time-grid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
-
 <body>
-
-<header>
- <div class="logo">خدمتي<span>.</span></div>
- <button type="button" onclick="openAccount('customer')">دخول / تسجيل</button>
-</header>
-
-<section class="hero">
- <div>
-  <h1>وقتك ثمين…<br>خدمتي تساعدك في منزلك</h1>
-  <p>منصة تربطك بعاملات لخدمات تنظيف المنزل والطبخ، بسهولة وثقة. نبدأ من ولاية غليزان.</p>
- </div>
-</section>
-
-<section class="section">
- <h2>خدماتنا</h2>
- <div class="cards">
-  <div class="card">
-   <div style="font-size:38px">🧹</div>
-   <h3>تنظيف المنزل</h3>
-   <p>مساعدة في تنظيف وترتيب المنزل.</p>
-  </div>
-  <div class="card">
-   <div style="font-size:38px">🍲</div>
-   <h3>الطبخ</h3>
-   <p>تحضير وجبات منزلية.</p>
-  </div>
-  <div class="card">
-   <div style="font-size:38px">🏡</div>
-   <h3>تنظيف وطبخ</h3>
-   <p>الخدمتان معاً حسب حاجتك.</p>
-  </div>
- </div>
-</section>
-
-<footer>خدمتي - خدمات منزلية بثقة وراحة</footer>
-
-<div class="modal" id="modal">
- <div class="panel">
-  <button class="close" type="button" onclick="closeAccount()">✕</button>
-  <h2 id="formTitle">إنشاء حساب</h2>
-
-  <div id="normalArea">
-   <div class="tabs">
-    <button type="button" id="signupTab" onclick="setMode('signup')">حساب جديد</button>
-    <button type="button" id="loginTab" onclick="setMode('login')">دخول</button>
-   </div>
-
-   <form id="accountForm">
-    <div id="signupFields">
-     <label for="fullName">الاسم الكامل</label>
-     <input id="fullName" autocomplete="name" placeholder="الاسم الكامل">
-
-     <label for="municipality">البلدية</label>
-     <input id="municipality" placeholder="مثال: غليزان">
-
-     <div id="workerService" style="display:none">
-      <label for="service">الخدمة</label>
-      <select id="service">
-       <option value="cleaning">تنظيف المنزل</option>
-       <option value="cooking">الطبخ</option>
-       <option value="both">تنظيف وطبخ</option>
-      </select>
-     </div>
-    </div>
-
-    <label for="email">البريد الإلكتروني</label>
-    <input id="email" type="email" required autocomplete="email" placeholder="البريد الإلكتروني">
-
-    <label for="password">كلمة المرور</label>
-    <input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل">
-
-    <button class="submit" id="submitBtn" type="submit">إنشاء الحساب</button>
-   </form>
-
-   <button class="forgot" id="forgotBtn" type="button" onclick="sendPasswordReset()">نسيت كلمة المرور؟</button>
-  </div>
-
-  <div id="recoveryBox">
-   <p>أدخلي كلمة المرور الجديدة لحسابك.</p>
-   <label for="newPassword">كلمة المرور الجديدة</label>
-   <input id="newPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل">
-   <button class="submit" id="savePasswordBtn" type="button" onclick="saveNewPassword()">حفظ كلمة المرور الجديدة</button>
-  </div>
-
-  <div id="notice" class="notice" role="status" aria-live="polite"></div>
- </div>
-</div>
-
-<!-- لوحة إدارة خدمتي -->
-<section id="adminDashboard" class="admin-wrap" style="display:none">
- <h1 style="color:#17634b">🌿 لوحة إدارة خدمتي</h1>
- <p>مرحباً بكِ في فضاء إدارة المنصة</p>
-
- <div class="admin-card">
-  <h2 style="color:#17634b">👩 إضافة عاملة جديدة</h2>
-
-  <label for="workerName">الاسم واللقب</label>
-  <input id="workerName" type="text" placeholder="اسم العاملة كاملاً">
-
-  <label for="workerMunicipality">البلدية</label>
-  <input id="workerMunicipality" type="text" placeholder="البلدية">
-
-<label for="workerAddress">العنوان</label>
-<input id="workerAddress" type="text" placeholder="العنوان">
-
-<label for="workerPhoto">📷 صورة العاملة (اختيارية)</label>
-<input
-  type="file"
-  id="workerPhoto"
-  accept="image/*"
->
-  <hr>
-
-  <h3>🛠️ الخدمات التي تقدمها</h3>
-  <label class="check-line"><input type="checkbox" name="workerServices" value="تنظيف المنزل"> تنظيف المنزل</label>
-  <label class="check-line"><input type="checkbox" name="workerServices" value="الطبخ"> الطبخ</label>
-  <label class="check-line"><input type="checkbox" name="workerServices" value="تنظيف وطبخ"> تنظيف وطبخ</label>
-
-  <hr>
-
-  <h3>🕒 توقيت العمل</h3>
-  <label>أيام العمل</label>
-
- 
-<div class="check-grid">
-   <label>
-     <input type="checkbox" id="allWorkerDays">
-     كل الأيام
-   </label>
-
-   <label><input type="checkbox" name="workerDays" value="السبت"> السبت</label>
-   <label><input type="checkbox" name="workerDays" value="الأحد"> الأحد</label>
-   <label><input type="checkbox" name="workerDays" value="الإثنين"> الإثنين</label>
-   <label><input type="checkbox" name="workerDays" value="الثلاثاء"> الثلاثاء</label>
-   <label><input type="checkbox" name="workerDays" value="الأربعاء"> الأربعاء</label>
-   <label><input type="checkbox" name="workerDays" value="الخميس"> الخميس</label>
-   <label><input type="checkbox" name="workerDays" value="الجمعة"> الجمعة</label>
- 
-</div>
-
-<label>طريقة تحديد الوقت</label>
-<label class="check-line">
-  <input type="checkbox" id="workerFlexible">
-  توقيت مرن (دون تحديد ساعات ثابتة)
-</label>
-
-<div class="time-grid">
-  <div>
-    <label for="workerStart">من الساعة</label>
-    <input type="time" id="workerStart">
-  </div>
-  <div>
-    <label for="workerEnd">إلى الساعة</label>
-    <input type="time" id="workerEnd">
-  </div>
-</div>
-
-<hr>
-
-<button type="button" id="saveWorkerBtn" onclick="saveWorker()">
-  حفظ العاملة
-</button>
-
-<div id="workerMessage"></div>
-
-</div>
-</section>
-
-</div>
-
-<script>
-const allDaysCheckbox = document.getElementById('allWorkerDays');
-const dayCheckboxes = document.querySelectorAll(
-  'input[name="workerDays"]'
-);
-
-if (allDaysCheckbox) {
-  allDaysCheckbox.addEventListener('change', function () {
-    dayCheckboxes.forEach(day => {
-      day.checked = this.checked;
-    });
-  });
-
-  dayCheckboxes.forEach(day => {
-    day.addEventListener('change', function () {
-      allDaysCheckbox.checked =
-        [...dayCheckboxes].every(item => item.checked);
-    });
-  });
-}
-</script>
-  <label for="workerStart">وقت بداية العمل</label>
-  <input id="workerStart" type="time">
-
-  <label for="workerEnd">وقت نهاية العمل</label>
-  <input id="workerEnd" type="time">
-
-  <label class="check-line">
-   <input type="checkbox" id="workerFlexible">
-   التوقيت مرن حسب الاتفاق
-  </label>
-
-  <p style="color:#777;font-size:13px">
-   يمكن تحديد أيام العمل وساعات التوفر لكل عاملة.
-  </p>
-
-  <button type="button" id="saveWorkerBtn" onclick="saveWorker()" style="width:100%;margin-top:15px">
-   حفظ العاملة
-  </button>
-
-  <p id="workerSaveNotice" class="notice" role="status" aria-live="polite"></p>
- </div>
-
-<div class="admin-card">
-  <h3>👩 العاملات المسجلات</h3>
-
-  <button type="button" onclick="loadWorkers()">
-    تحديث قائمة العاملات
-  </button>
-
-  <div id="workersList" style="margin-top:20px">
-    جارٍ تحميل العاملات...
-  </div>
-</div>
- <div class="admin-card">
-  <h3>👥 الزبائن</h3>
-  <p>إدارة حسابات الزبائن.</p>
- </div>
-
- <div class="admin-card">
-  <h3>📋 الحجوزات</h3>
-  <p>متابعة طلبات الخدمات.</p>
- </div>
-</section>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-'use strict';
-
-const SUPABASE_URL = 'https://ltxeqqulfjsetkabrakx.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_ms_0Bp8JxhahgYy_8hAVwQ_AfXxSmeb';
-const ADMIN_EMAIL = 'chafiebounab@gmail.com';
-
 let client = null;
-let role = 'customer';
-let mode = 'signup';
+let currentUser = null;
+let editingWorkerId = null;
+let cachedWorkers = [];
 
 try {
- if (window.supabase) {
-  client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  console.log('Supabase connected');
- } else {
-  console.error('Supabase library not loaded');
+ if (window.supabase) client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+} catch(e) { console.error('Supabase init:',e); }
+
+const $ = id => document.getElementById(id);
+
+function showNotice(id,text,type='error'){
+ const el=$(id); if(!el)return;
+ el.textContent=text; el.className='notice show '+type;
+}
+function hideNotice(id){
+ const el=$(id);
+ if(el){el.textContent='';el.className='notice';}
+}
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function showHome(){
+ $('publicSite').style.display='block';
+ $('siteHeader').style.display='flex';
+ $('adminDashboard').style.display='none';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openAccount(){
+ if(!client){
+  alert('تعذر تحميل خدمة الاتصال. تحققي من الإنترنت ثم أعيدي تحميل الصفحة.');
+  return;
  }
-} catch(error) {
- console.error('Supabase connection error:', error);
-}
-
-function message(msg, type = 'error') {
- const el = document.getElementById('notice');
- el.textContent = msg;
- el.className = 'notice ' + type;
- el.style.display = 'block';
-}
-
-function workerMessage(msg, type = 'error') {
- const el = document.getElementById('workerSaveNotice');
- el.textContent = msg;
- el.className = 'notice ' + type;
- el.style.display = 'block';
-}
-
-function openAccount(selectedRole = 'customer') {
- role = selectedRole;
- document.getElementById('modal').style.display = 'flex';
- document.getElementById('normalArea').style.display = 'block';
- document.getElementById('recoveryBox').style.display = 'none';
- document.getElementById('workerService').style.display =
-  role === 'worker' ? 'block' : 'none';
+ $('accountModal').classList.add('open');
+ $('normalArea').classList.remove('hidden');
+ $('recoveryBox').classList.add('hidden');
  setMode('signup');
+ hideNotice('accountNotice');
 }
-
-function closeAccount() {
- document.getElementById('modal').style.display = 'none';
+function closeAccount(){
+ $('accountModal').classList.remove('open');
 }
-
-function setMode(value) {
- mode = value;
-
- document.getElementById('normalArea').style.display = 'block';
- document.getElementById('recoveryBox').style.display = 'none';
-
- document.getElementById('formTitle').textContent =
-  mode === 'signup' ? 'إنشاء حساب' : 'تسجيل الدخول';
-
- document.getElementById('signupFields').style.display =
-  mode === 'signup' ? 'block' : 'none';
-
- const signupTab = document.getElementById('signupTab');
- const loginTab = document.getElementById('loginTab');
-
- signupTab.style.background = mode === 'signup' ? '#145c45' : '#ddd';
- signupTab.style.color = mode === 'signup' ? 'white' : '#222';
-
- loginTab.style.background = mode === 'login' ? '#145c45' : '#ddd';
- loginTab.style.color = mode === 'login' ? 'white' : '#222';
-
- document.getElementById('submitBtn').textContent =
-  mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
-
- document.getElementById('forgotBtn').style.display =
-  mode === 'login' ? 'block' : 'none';
-
- document.getElementById('notice').style.display = 'none';
+function closeBooking(){
+ $('bookingModal').classList.remove('open');
 }
-
-async function sendPasswordReset() {
- const email = document.getElementById('email').value.trim();
- const btn = document.getElementById('forgotBtn');
-
- if (!email) {
-  message('اكتبي بريدك الإلكتروني أولاً.');
-  document.getElementById('email').focus();
+function setMode(value){
+ window.accountMode=value;
+ $('formTitle').textContent=value==='signup'?'إنشاء حساب':'تسجيل الدخول';
+ $('signupFields').style.display=value==='signup'?'block':'none';
+ $('signupTab').className=value==='signup'?'':'secondary';
+ $('loginTab').className=value==='login'?'':'secondary';
+ $('submitBtn').textContent=value==='signup'?'إنشاء الحساب':'تسجيل الدخول';
+ $('forgotBtn').style.display=value==='login'?'block':'none';
+ hideNotice('accountNotice');
+}
+async function sendPasswordReset(){
+ const email=$('email').value.trim();
+ if(!email){
+  showNotice('accountNotice','أدخلي بريدك الإلكتروني أولاً.');
   return;
  }
-
- if (!client) {
-  message('تعذر الاتصال بقاعدة البيانات. تحققي من الإنترنت.');
-  return;
- }
-
- btn.disabled = true;
- btn.textContent = 'جارٍ إرسال الرابط...';
-
- try {
-  const redirectUrl = window.location.origin + window.location.pathname;
-
-  const { error } = await client.auth.resetPasswordForEmail(
-   email,
-   { redirectTo: redirectUrl }
-  );
-
-  if (error) throw error;
-
-  message(
-   'إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط إعادة تعيين كلمة المرور. افحصي صندوق الوارد والرسائل غير المرغوب فيها.',
-   'success'
-  );
- } catch(error) {
-  console.error(error);
-  message('تعذر إرسال الرابط: ' + error.message);
- } finally {
-  btn.disabled = false;
-  btn.textContent = 'نسيت كلمة المرور؟';
+ const btn=$('forgotBtn');
+ btn.disabled=true;
+ try{
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+   redirectTo:location.origin+location.pathname
+  });
+  if(error)throw error;
+  showNotice('accountNotice',
+   'إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور. افحصي صندوق الوارد والرسائل غير المرغوب فيها.',
+   'success');
+ }catch(e){
+  showNotice('accountNotice','تعذر إرسال الرابط: '+e.message);
+ }finally{
+  btn.disabled=false;
  }
 }
-
-async function saveNewPassword() {
- const password = document.getElementById('newPassword').value;
- const btn = document.getElementById('savePasswordBtn');
-
- if (password.length < 6) {
-  message('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.');
+async function saveNewPassword(){
+ const password=$('newPassword').value;
+ if(password.length<6){
+  showNotice('accountNotice','يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.');
   return;
  }
-
- if (!client) {
-  message('تعذر الاتصال بقاعدة البيانات.');
-  return;
- }
-
- btn.disabled = true;
- btn.textContent = 'جارٍ الحفظ...';
-
- try {
-  const { error } = await client.auth.updateUser({ password });
-  if (error) throw error;
-
-  document.getElementById('recoveryBox').style.display = 'none';
-  document.getElementById('normalArea').style.display = 'block';
-
+ const btn=$('savePasswordBtn');
+ btn.disabled=true;
+ try{
+  const {error}=await client.auth.updateUser({password});
+  if(error)throw error;
+  $('recoveryBox').classList.add('hidden');
+  $('normalArea').classList.remove('hidden');
   setMode('login');
-
-  message(
-   'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
-   'success'
-  );
- } catch(error) {
-  console.error(error);
-  message('تعذر تغيير كلمة المرور: ' + error.message);
- } finally {
-  btn.disabled = false;
-  btn.textContent = 'حفظ كلمة المرور الجديدة';
+  showNotice('accountNotice','تم تغيير كلمة المرور بنجاح.','success');
+ }catch(e){
+  showNotice('accountNotice','تعذر تغيير كلمة المرور: '+e.message);
+ }finally{
+  btn.disabled=false;
  }
 }
-
-if (client) {
- client.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') {
-   document.getElementById('modal').style.display = 'flex';
-   document.getElementById('normalArea').style.display = 'none';
-   document.getElementById('recoveryBox').style.display = 'block';
-   document.getElementById('formTitle').textContent = 'تعيين كلمة مرور جديدة';
-   document.getElementById('notice').style.display = 'none';
-  }
- });
-}
-
-document.getElementById('accountForm').addEventListener('submit', async function(e) {
+$('accountForm').addEventListener('submit',async e=>{
  e.preventDefault();
-
- const btn = document.getElementById('submitBtn');
- const email = document.getElementById('email').value.trim();
- const password = document.getElementById('password').value;
-
- if (!client) {
-  message('تعذر الاتصال بقاعدة البيانات.');
-  return;
- }
-
- btn.disabled = true;
- btn.textContent = 'يرجى الانتظار...';
-
- try {
-  if (mode === 'signup') {
-   const fullName = document.getElementById('fullName').value.trim();
-   const municipality = document.getElementById('municipality').value.trim();
-
-   if (!fullName || !municipality) {
-    message('يرجى إدخال الاسم الكامل والبلدية.');
-    return;
+ if(!client)return;
+ const btn=$('submitBtn');
+ const mode=window.accountMode||'signup';
+ btn.disabled=true;
+ btn.textContent='يرجى الانتظار...';
+ hideNotice('accountNotice');
+ try{
+  const email=$('email').value.trim().toLowerCase();
+  const password=$('password').value;
+  if(mode==='signup'){
+   const fullName=$('fullName').value.trim();
+   const municipality=$('municipality').value.trim();
+   if(!fullName||!municipality){
+    throw new Error('يرجى إدخال الاسم الكامل والبلدية.');
    }
-
-   if (!email || password.length < 6) {
-    message('تحققي من البريد الإلكتروني وكلمة المرور.');
-    return;
-   }
-
-   const service = role === 'worker'
-    ? document.getElementById('service').value
-    : null;
-
-   const { data, error } = await client.auth.signUp({
+   const {data,error}=await client.auth.signUp({
     email,
     password,
-    options: {
-     data: {
-      full_name: fullName,
-      city: municipality,
-      role: role,
-      service: service
+    options:{
+     data:{
+      full_name:fullName,
+      city:municipality,
+      role:'customer'
      }
     }
    });
-
-   if (error) throw error;
-
-   message(
-    data.session
-     ? 'تم إنشاء الحساب بنجاح!'
-     : 'تم إنشاء الحساب. يرجى تأكيد البريد الإلكتروني إذا طُلب منك ذلك.',
-    'success'
-   );
-
-  } else {
-   const { error } = await client.auth.signInWithPassword({
-    email,
-    password
-   });
-
-   if (error) throw error;
-
-   message('تم تسجيل الدخول بنجاح. أهلاً بك في خدمتي.', 'success');
-
-   const { data, error: userError } = await client.auth.getUser();
-   if (userError) throw userError;
-
-   if (data.user && (data.user.email || '').toLowerCase() === ADMIN_EMAIL) {
-    const admin = document.getElementById('adminDashboard');
-    admin.style.display = 'block';
-    loadWorkers();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    closeAccount();
+   if(error)throw error;
+   showNotice('accountNotice',
+    data.session?'تم إنشاء الحساب بنجاح.':'تم إنشاء الحساب. يرجى تأكيد البريد الإلكتروني إذا طُلب منك ذلك.',
+    'success');
+   if(data.session){
+    currentUser=data.user;
+    updateHeader();
    }
+  }else{
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   currentUser=data.user;
+   closeAccount();
+   await handleSignedInUser();
+  }
+ }catch(e){
+  showNotice('accountNotice','حدث خطأ: '+e.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';
+ }
+});
+async function handleSignedInUser(){
+ if(!currentUser&&client){
+  const {data}=await client.auth.getUser();
+  currentUser=data.user;
+ }
+ updateHeader();
+ if(isAdmin()){
+  $('publicSite').style.display='none';
+  $('adminDashboard').style.display='block';
+  $('siteHeader').style.display='flex';
+  await Promise.all([loadAdminWorkers(),loadAdminBookings()]);
+ }else{
+  showHome();
+ }
+}
+function isAdmin(){
+ return !!currentUser&&
+  (currentUser.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
+}
+function updateHeader(){
+ $('myBookingsBtn').style.display=
+  currentUser&&!isAdmin()?'inline-block':'none';
+}
+async function logout(){
+ await client.auth.signOut();
+ currentUser=null;
+ updateHeader();
+ showHome();
+}
+if(client){
+ client.auth.onAuthStateChange((event,session)=>{
+  currentUser=session?.user||null;
+  updateHeader();
+  if(event==='PASSWORD_RECOVERY'){
+   $('accountModal').classList.add('open');
+   $('normalArea').classList.add('hidden');
+   $('recoveryBox').classList.remove('hidden');
+   $('formTitle').textContent='تعيين كلمة مرور جديدة';
+  }
+ });
+ client.auth.getSession().then(({data})=>{
+  currentUser=data.session?.user||null;
+  updateHeader();
+  if(currentUser)handleSignedInUser();
+  else loadPublicWorkers();
+ });
+}else{
+ $('publicWorkers').innerHTML=
+  '<div class="empty">تعذر تحميل مكتبة الاتصال بقاعدة البيانات.</div>';
+}
+  
+/* قراءة الخدمات والجداول والعاملات */
+async function getWorkerExtras(workerIds){
+ if(!workerIds.length)return {services:[],names:[],schedules:[]};
+ const [s,n,d]=await Promise.all([
+  client.from('worker_services').select('worker_id,service_id').in('worker_id',workerIds),
+  client.from('services').select('id,name'),
+  client.from('worker_schedules').select('worker_id,day_of_week,start_time,end_time,is_flexible').in('worker_id',workerIds)
+ ]);
+ if(s.error)throw s.error;
+ if(n.error)throw n.error;
+ if(d.error)throw d.error;
+ return {services:s.data||[],names:n.data||[],schedules:d.data||[]};
+}
+
+function serviceList(workerId,extras){
+ return extras.services.filter(x=>String(x.worker_id)===String(workerId)).map(x=>{
+  const found=extras.names.find(n=>Number(n.id)===Number(x.service_id));
+  return found?{id:String(found.id),name:found.name}:null;
+ }).filter(Boolean);
+}
+
+function scheduleText(items){
+ if(!items.length)return 'لم يحدد وقت التوفر';
+ const ordered=[...items].sort((a,b)=>DAYS.indexOf(a.day_of_week)-DAYS.indexOf(b.day_of_week));
+ const all=DAYS.every(d=>ordered.some(x=>x.day_of_week===d));
+ const time=x=>x.is_flexible?'توقيت مرن':((x.start_time||'').slice(0,5)+' - '+(x.end_time||'').slice(0,5));
+ const unique=[...new Set(ordered.map(time))];
+ if(all&&unique.length===1)return 'طوال الأسبوع · '+unique[0];
+ return ordered.map(x=>x.day_of_week+': '+time(x)).join('، ');
+}
+
+async function loadPublicWorkers(){
+ const box=$('publicWorkers');
+ box.innerHTML='<div class="empty">جارٍ تحميل العاملات...</div>';
+ if(!client)return;
+ try{
+  let q=client.from('workers')
+   .select('id,full_name,city,municipality,bio,status,photo_url')
+   .eq('status','approved')
+   .order('created_at',{ascending:false});
+
+  const municipality=$('filterMunicipality').value.trim();
+  if(municipality)q=q.ilike('municipality','%'+municipality+'%');
+
+  const {data,error}=await q;
+  if(error)throw error;
+
+  const workers=data||[];
+  cachedWorkers=workers;
+  const extras=await getWorkerExtras(workers.map(w=>w.id));
+  const filter=$('filterService').value;
+
+  const filtered=workers.filter(w=>
+   !filter||serviceList(w.id,extras).some(s=>s.id===filter)
+  );
+
+  if(!filtered.length){
+   box.innerHTML='<div class="empty">لا توجد عاملات مطابقة حالياً.</div>';
+   return;
   }
 
- } catch(error) {
-  console.error('Account error:', error);
-  message('حدث خطأ: ' + error.message);
- } finally {
-  btn.disabled = false;
-  btn.textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
+  box.innerHTML='';
+  filtered.forEach(w=>{
+   const services=serviceList(w.id,extras);
+   const days=extras.schedules.filter(x=>String(x.worker_id)===String(w.id));
+
+   const card=document.createElement('article');
+   card.className='worker-card';
+
+   const img=document.createElement('img');
+   img.className='worker-photo';
+   img.alt='صورة العاملة';
+   img.src=w.photo_url||'https://placehold.co/600x400/e9f1eb/145c45?text=Khedmati';
+   card.appendChild(img);
+
+   const body=document.createElement('div');
+   body.className='worker-body';
+   body.innerHTML=
+    '<h3>'+escapeHtml(w.full_name||'عاملة')+'</h3>'+
+    '<div class="muted">البلدية: '+escapeHtml(w.municipality||'غير محددة')+'</div>'+
+    '<div class="pills">'+services.map(s=>
+     '<span class="pill">'+escapeHtml(s.name)+'</span>'
+    ).join('')+'</div>'+
+    '<p class="muted">التوفر: '+escapeHtml(scheduleText(days))+'</p>';
+
+   const actions=document.createElement('div');
+   actions.className='worker-actions';
+
+   const book=document.createElement('button');
+   book.textContent='طلب حجز';
+   book.onclick=()=>openBooking(w,services);
+
+   actions.appendChild(book);
+   body.appendChild(actions);
+   card.appendChild(body);
+   box.appendChild(card);
+  });
+ }catch(e){
+  console.error(e);
+  box.innerHTML='<div class="empty">تعذر تحميل العاملات: '+escapeHtml(e.message)+'</div>';
+ }
+}
+
+async function openBooking(worker,services){
+ if(!currentUser){
+  openAccount();
+  setMode('login');
+  showNotice('accountNotice','سجّلي الدخول أولاً حتى تتمكني من إرسال طلب الحجز.');
+  return;
+ }
+ if(isAdmin()){
+  alert('حساب الإدارة مخصص لإدارة المنصة.');
+  return;
+ }
+
+ if(!services.length){
+  alert('لم تُحدد خدمات لهذه العاملة.');
+  return;
+ }
+
+ $('bookingForm').reset();
+ $('bookingWorkerId').value=worker.id;
+ $('bookingWorkerName').textContent='العاملة: '+worker.full_name;
+
+ $('bookingService').innerHTML=services.map(s=>
+  '<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name)+'</option>'
+ ).join('');
+
+ $('bookingDate').min=new Date().toISOString().slice(0,10);
+ hideNotice('bookingNotice');
+ $('bookingModal').classList.add('open');
+}
+
+$('bookingForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ if(!currentUser){
+  showNotice('bookingNotice','يرجى تسجيل الدخول أولاً.');
+  return;
+ }
+
+ const btn=$('bookingSubmit');
+ btn.disabled=true;
+
+ try{
+  const payload={
+   customer_id:currentUser.id,
+   worker_id:$('bookingWorkerId').value,
+   service_id:Number($('bookingService').value),
+   booking_date:$('bookingDate').value,
+   booking_time:$('bookingTime').value,
+   notes:$('bookingNotes').value.trim()||null,
+   status:'pending'
+  };
+
+  const {error}=await client.from('bookings').insert(payload);
+  if(error)throw error;
+
+  showNotice('bookingNotice','تم إرسال طلب الحجز بنجاح. ستتم مراجعة طلبك.','success');
+  $('bookingForm').reset();
+
+ }catch(e){
+  console.error(e);
+  showNotice('bookingNotice','تعذر إرسال الحجز: '+e.message+' تحققي من إنشاء جدول bookings وسياسات الصلاحيات.');
+ }finally{
+  btn.disabled=false;
  }
 });
 
-
-
-
-async function saveWorker() {
- const btn = document.getElementById('saveWorkerBtn');
-let workerId = editingWorkerId || null;
-
-if (window.workerEditMode === true && !workerId) {
-  workerMessage('تعذر تحديد العاملة المراد تعديلها. أغلقي التعديل وافتحيه من جديد.', 'error');
+async function showMyBookings(){
+ if(!currentUser){
+  openAccount();
   return;
+ }
+
+ $('myBookingsModal').classList.add('open');
+ $('myBookingsList').innerHTML='<div class="empty">جارٍ تحميل الحجوزات...</div>';
+
+ try{
+  const {data,error}=await client.from('bookings')
+   .select('id,worker_id,service_id,booking_date,booking_time,status,notes,created_at')
+   .eq('customer_id',currentUser.id)
+   .order('created_at',{ascending:false});
+
+  if(error)throw error;
+
+  if(!data?.length){
+   $('myBookingsList').innerHTML='<div class="empty">لا توجد حجوزات حتى الآن.</div>';
+   return;
+  }
+
+  const ids=[...new Set(data.map(x=>x.worker_id))];
+
+  const {data:workers,error:we}=await client.from('workers')
+   .select('id,full_name').in('id',ids);
+
+  if(we)throw we;
+
+  $('myBookingsList').innerHTML=data.map(b=>{
+   const w=(workers||[]).find(x=>String(x.id)===String(b.worker_id));
+
+   return '<div class="booking-row">'+
+    '<b>'+escapeHtml(w?.full_name||'عاملة')+'</b>'+
+    '<p class="muted">'+
+    escapeHtml(SERVICE_NAMES[String(b.service_id)]||'الخدمة')+
+    ' · '+escapeHtml(b.booking_date)+
+    ' · '+escapeHtml((b.booking_time||'').slice(0,5))+
+    '</p>'+
+    '<span class="status">'+escapeHtml(statusName(b.status))+'</span>'+
+    '</div>';
+  }).join('');
+
+ }catch(e){
+  $('myBookingsList').innerHTML=
+   '<div class="empty">تعذر تحميل الحجوزات. '+escapeHtml(e.message)+'</div>';
+ }
 }
- let workerSaved = false;
 
- try {
-  if (!client) throw new Error('تعذر الاتصال بقاعدة البيانات.');
+function statusName(s){
+ return ({
+  pending:'قيد المراجعة',
+  confirmed:'مؤكد',
+  rejected:'مرفوض',
+  cancelled:'ملغى',
+  completed:'مكتمل'
+ })[s]||s||'غير محدد';
+}
 
-  const { data: authData, error: authError } =
-   await client.auth.getUser();
+/* أدوات الإدارة */
+async function assertAdmin(){
+ const {data,error}=await client.auth.getUser();
+ if(error)throw error;
+ if(!data.user||(data.user.email||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+  throw new Error('يجب الدخول بحساب الإدارة.');
+ }
+ return data.user;
+}
 
-  if (authError) throw authError;
+function checkedValues(name){
+ return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+}
 
-  if (!authData.user ||
-      (authData.user.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-   throw new Error('يجب الدخول بحساب الإدارة.');
+function resetWorkerForm(){
+ editingWorkerId=null;
+ $('editingWorkerId').value='';
+ $('workerFormTitle').textContent='👩 إضافة عاملة جديدة';
+ $('saveWorkerBtn').textContent='حفظ العاملة';
+ $('cancelEditBtn').style.display='none';
+
+ ['workerName','workerMunicipality','workerAddress','workerStart','workerEnd']
+ .forEach(id=>$(id).value='');
+
+ $('workerPhoto').value='';
+ $('workerFlexible').checked=false;
+ $('allWorkerDays').checked=false;
+
+ document.querySelectorAll('input[name="workerServices"],input[name="workerDays"]')
+ .forEach(x=>x.checked=false);
+
+ hideNotice('workerNotice');
+}
+
+$('allWorkerDays').addEventListener('change',e=>{
+ document.querySelectorAll('input[name="workerDays"]')
+ .forEach(x=>x.checked=e.target.checked);
+});
+
+document.querySelectorAll('input[name="workerDays"]').forEach(x=>
+ x.addEventListener('change',()=>{
+  const all=[...document.querySelectorAll('input[name="workerDays"]')];
+  $('allWorkerDays').checked=all.every(y=>y.checked);
+ })
+);
+
+async function saveWorker(){
+ const btn=$('saveWorkerBtn');
+ btn.disabled=true;
+
+ try{
+  await assertAdmin();
+
+  const name=$('workerName').value.trim();
+  const municipality=$('workerMunicipality').value.trim();
+  const address=$('workerAddress').value.trim();
+
+  const flexible=$('workerFlexible').checked;
+  const start=$('workerStart').value;
+  const end=$('workerEnd').value;
+
+  const services=checkedValues('workerServices').map(Number);
+  const days=checkedValues('workerDays');
+  const file=$('workerPhoto').files[0];
+
+  if(!name||!municipality)throw new Error('يرجى إدخال اسم العاملة والبلدية.');
+  if(!services.length)throw new Error('اختاري خدمة واحدة على الأقل.');
+  if(!days.length)throw new Error('اختاري أيام العمل.');
+  if(!flexible&&(!start||!end||start>=end)){
+   throw new Error('حددي وقتاً صحيحاً لنهاية العمل بعد بدايته.');
+  }
+  if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){
+   throw new Error('اختاري صورة صالحة لا يتجاوز حجمها 5 ميغابايت.');
   }
 
-  const name = document.getElementById('workerName').value.trim();
-  const municipality = document.getElementById('workerMunicipality').value.trim();
-  const address = document.getElementById('workerAddress').value.trim();
-  const flexible = document.getElementById('workerFlexible').checked;
-  const start = document.getElementById('workerStart').value;
-  const end = document.getElementById('workerEnd').value;
-  const photoInput = document.getElementById('workerPhoto');
-  const photoFile = photoInput?.files?.[0];
+  btn.textContent='جارٍ الحفظ...';
 
-  const services = [...new Set(
-   [...document.querySelectorAll('input[name="workerServices"]:checked')]
-    .map(x => x.value)
-  )];
-
-  const days = [...new Set(
-   [...document.querySelectorAll('input[name="workerDays"]:checked')]
-    .map(x => x.value)
-  )];
-
-  if (!name || !municipality)
-   throw new Error('يرجى إدخال اسم العاملة والبلدية.');
-
-  if (!services.length)
-   throw new Error('اختاري خدمة واحدة على الأقل.');
-
-  if (!days.length)
-   throw new Error('اختاري أيام العمل.');
-
-  if (!flexible && (!start || !end))
-   throw new Error('حددي وقت بداية ونهاية العمل.');
-
-  if (!flexible && start >= end)
-   throw new Error('وقت نهاية العمل يجب أن يكون بعد وقت البداية.');
-
-  if (photoFile) {
-   if (!photoFile.type.startsWith('image/'))
-    throw new Error('الملف المختار ليس صورة.');
-
-   if (photoFile.size > 5 * 1024 * 1024)
-    throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
-  }
-
-  const serviceIds = {
-   'تنظيف المنزل': 1,
-   'الطبخ': 2,
-   'تنظيف وطبخ': 3
+  const workerData={
+   full_name:name,
+   bio:address?'العنوان: '+address:null,
+   city:'غليزان',
+   municipality,
+   status:'approved'
   };
 
-  const selectedServiceIds = services.map(s => {
-   if (!serviceIds[s]) throw new Error('الخدمة المختارة غير معروفة.');
-   return serviceIds[s];
-  });
+  let id=editingWorkerId;
 
-  btn.disabled = true;
-  btn.textContent = 'جارٍ الحفظ...';
-  workerMessage('جارٍ حفظ البيانات...', 'success');
+  if(id){
+   const {error}=await client.from('workers')
+    .update(workerData).eq('id',id);
+   if(error)throw error;
+  }else{
+   const {data,error}=await client.from('workers')
+    .insert({...workerData,profile_id:null,experience_years:0,photo_url:null})
+    .select('id').single();
 
-  const workerData = {
-   full_name: name,
-   bio: address ? 'العنوان: ' + address : null,
-   city: 'غليزان',
-   municipality
-  };
-
-  if (workerId) {
-   const { error } = await client
-    .from('workers')
-    .update(workerData)
-    .eq('id', workerId);
-
-   if (error) throw error;
-  } else {
-   const { data: worker, error } = await client
-    .from('workers')
-    .insert({
-     ...workerData,
-     profile_id: null,
-     experience_years: 0,
-     status: 'approved',
-     photo_url: null
-    })
-    .select('id')
-    .single();
-
-   if (error) throw error;
-   workerId = worker.id;
+   if(error)throw error;
+   id=data.id;
   }
 
-  workerSaved = true;
+  /* رفع صورة العاملة */
+  if(file){
+   const ext=(file.name.split('.').pop()||'jpg')
+    .toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
 
-  // رفع الصورة وحفظ رابطها
-  if (photoFile) {
-   workerMessage('جارٍ رفع الصورة...', 'success');
+   const path='workers/'+id+'-'+Date.now()+'.'+ext;
 
-   const extension =
-    (photoFile.name.split('.').pop() || 'jpg')
-     .toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+   const {error:upErr}=await client.storage
+    .from(PHOTO_BUCKET)
+    .upload(path,file,{cacheControl:'3600',upsert:false});
 
-   const filePath =
-    'workers/' + workerId + '-' + Date.now() + '.' + extension;
+   if(upErr)throw upErr;
 
-   const { error: uploadError } = await client.storage
-    .from('worker-photos')
-    .upload(filePath, photoFile, {
-     cacheControl: '3600',
-     upsert: false
-    });
+   const {data:urlData}=client.storage.from(PHOTO_BUCKET).getPublicUrl(path);
 
-   if (uploadError) throw uploadError;
+   const {error:photoErr}=await client.from('workers')
+    .update({photo_url:urlData.publicUrl}).eq('id',id);
 
-   const { data: urlData } = client.storage
-    .from('worker-photos')
-    .getPublicUrl(filePath);
-
-   if (!urlData?.publicUrl)
-    throw new Error('تعذر إنشاء رابط الصورة.');
-
-   const { error: photoError } = await client
-    .from('workers')
-    .update({ photo_url: urlData.publicUrl })
-    .eq('id', workerId);
-
-   if (photoError) throw photoError;
+   if(photoErr)throw photoErr;
   }
 
-  // قراءة الخدمات الموجودة لمنع التكرار
-  const { data: oldServices, error: readServicesError } =
-   await client.from('worker_services')
-    .select('service_id')
-    .eq('worker_id', workerId);
+  /* تحديث الخدمات */
+  const {error:delServices}=await client.from('worker_services')
+   .delete().eq('worker_id',id);
+  if(delServices)throw delServices;
 
-  if (readServicesError) throw readServicesError;
+  const {error:addServices}=await client.from('worker_services')
+   .insert(services.map(service_id=>({worker_id:id,service_id})));
+  if(addServices)throw addServices;
 
-  const existingServiceIds = new Set(
-   (oldServices || []).map(x => Number(x.service_id))
-  );
+  /* تحديث أيام العمل */
+  const {error:delDays}=await client.from('worker_schedules')
+   .delete().eq('worker_id',id);
+  if(delDays)throw delDays;
 
-  const newServices = selectedServiceIds
-   .filter(id => !existingServiceIds.has(id));
-
-  if (newServices.length) {
-   const { error } = await client
-    .from('worker_services')
-    .insert(newServices.map(id => ({
-     worker_id: workerId,
-     service_id: id
-    })));
-
-   if (error) throw error;
-  }
-
-  // تحديث أوقات العمل دون تكرار
-  const { error: deleteSchedulesError } = await client
-   .from('worker_schedules')
-   .delete()
-   .eq('worker_id', workerId);
-
-  if (deleteSchedulesError) throw deleteSchedulesError;
-
-  const { error: schedulesError } = await client
-   .from('worker_schedules')
-   .insert(days.map(day => ({
-    worker_id: workerId,
-    day_of_week: day,
-    start_time: flexible ? null : start,
-    end_time: flexible ? null : end,
-    is_flexible: flexible
+  const {error:addDays}=await client.from('worker_schedules')
+   .insert(days.map(day_of_week=>({
+    worker_id:id,
+    day_of_week,
+    start_time:flexible?null:start,
+    end_time:flexible?null:end,
+    is_flexible:flexible
    })));
 
-  if (schedulesError) throw schedulesError;
+  if(addDays)throw addDays;
 
-  const wasEditing = !!editingWorkerId;
-
-  editingWorkerId = null;
-window.workerEditMode = false;
-  workerMessage(
-   wasEditing
-    ? 'تم تعديل بيانات العاملة بنجاح.'
-    : 'تم تسجيل العاملة بنجاح.',
+  showNotice('workerNotice',
+   editingWorkerId?'تم تعديل بيانات العاملة بنجاح.':'تم تسجيل العاملة بنجاح.',
    'success'
   );
 
-  [
-   'workerName',
-   'workerMunicipality',
-   'workerAddress',
-   'workerStart',
-   'workerEnd'
-  ].forEach(id => {
-   document.getElementById(id).value = '';
-  });
+  resetWorkerForm();
 
-  document.getElementById('workerFlexible').checked = false;
-  if (photoInput) photoInput.value = '';
+  await Promise.all([loadAdminWorkers(),loadPublicWorkers()]);
 
-  document.querySelectorAll(
-   'input[name="workerServices"], input[name="workerDays"]'
-  ).forEach(x => x.checked = false);
-
-  const allDays = document.getElementById('allWorkerDays');
-  if (allDays) allDays.checked = false;
-
-  await loadWorkers();
-
- } catch(error) {
-  console.error('Save worker error:', error);
-
-  workerMessage(
-   (workerSaved
-    ? 'تم حفظ سجل العاملة، لكن لم تكتمل جميع التحديثات. '
-    : '') + 'حدث خطأ: ' + error.message,
-   'error'
-  );
-
- } finally {
-  btn.disabled = false;
-  btn.textContent = editingWorkerId
-   ? 'حفظ التعديلات'
-   : 'حفظ العاملة';
+ }catch(e){
+  console.error(e);
+  showNotice('workerNotice','تعذر حفظ العاملة: '+e.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent=editingWorkerId?'حفظ التعديلات':'حفظ العاملة';
  }
 }
 
-async function loadWorkers() {
-  const container = document.getElementById('workersList');
+async function loadAdminWorkers(){
+ const box=$('workersList');
+ box.innerHTML='<div class="empty">جارٍ تحميل العاملات...</div>';
 
-  if (!client) {
-    container.textContent = 'تعذر الاتصال بقاعدة البيانات.';
-    return;
+ try{
+  await assertAdmin();
+
+  const {data,error}=await client.from('workers')
+   .select('id,full_name,city,municipality,bio,status,photo_url,created_at')
+   .order('created_at',{ascending:false});
+
+  if(error)throw error;
+
+  if(!data?.length){
+   box.innerHTML='<div class="empty">لا توجد عاملات مسجلات حالياً.</div>';
+   return;
   }
 
-  container.textContent = 'جارٍ تحميل العاملات...';
+  const extras=await getWorkerExtras(data.map(w=>w.id));
+  box.innerHTML='';
 
-  try {
-    const { data: workers, error } = await client
-      .from('workers')
-      .select('id,full_name,city,municipality,bio,experience_years,status,created_at,photo_url')
-      .order('created_at', { ascending: false });
+  data.forEach(w=>{
+   const sv=serviceList(w.id,extras).map(x=>x.name).join('، ')||'لم تحدد الخدمات';
+   const days=extras.schedules.filter(x=>String(x.worker_id)===String(w.id));
 
-    if (error) throw error;
+   const card=document.createElement('div');
+   card.className='worker-admin-card';
 
-    if (!workers || workers.length === 0) {
-      container.textContent = 'لا توجد عاملات مسجلات حالياً.';
-      return;
-    }
+   card.innerHTML=
+    (w.photo_url?'<img src="'+escapeHtml(w.photo_url)+'" alt="صورة العاملة">':'')+
+    '<b>'+escapeHtml(w.full_name)+'</b>'+
+    '<p class="muted">البلدية: '+escapeHtml(w.municipality||'غير محددة')+'</p>'+
+    '<p class="muted">الخدمات: '+escapeHtml(sv)+'</p>'+
+    '<p class="muted">التوفر: '+escapeHtml(scheduleText(days))+'</p>'+
+    '<p class="muted">الحالة: '+escapeHtml(w.status||'غير محددة')+'</p>';
 
-    const { data: services, error: servicesError } = await client
-      .from('worker_services')
-      .select('worker_id,service_id');
+   const actions=document.createElement('div');
+   actions.className='small-actions';
 
-    if (servicesError) throw servicesError;
+   const edit=document.createElement('button');
+   edit.textContent='تعديل';
+   edit.onclick=()=>editWorker(w.id);
 
-    const { data: serviceNames, error: namesError } = await client
-      .from('services')
-      .select('id,name');
+   const del=document.createElement('button');
+   del.textContent='حذف';
+   del.className='danger';
+   del.onclick=()=>deleteWorker(w.id);
 
-    if (namesError) throw namesError;
-
-    const { data: schedules, error: schedulesError } = await client
-      .from('worker_schedules')
-      .select('worker_id,day_of_week,start_time,end_time,is_flexible');
-
-    if (schedulesError) throw schedulesError;
-
-    container.innerHTML = '';
-
-    workers.forEach(worker => {
-      const workerServices = (services || [])
-        .filter(item => item.worker_id === worker.id)
-        .map(item => {
-          const service = (serviceNames || []).find(
-            s => Number(s.id) === Number(item.service_id)
-          );
-          return service ? service.name : '';
-        })
-        .filter(Boolean);
-
-      const workerDays = (schedules || [])
-        .filter(item => item.worker_id === worker.id);
-
-      const card = document.createElement('div');
-      card.style.cssText =
-        'background:#f7faf7;border:1px solid #dce9df;' +
-        'border-radius:12px;padding:16px;margin:12px 0;';
-
-      if (worker.photo_url) {
-        const photo = document.createElement('img');
-        photo.src = worker.photo_url;
-        photo.alt = 'صورة العاملة';
-        photo.style.cssText =
-          'width:90px;height:90px;object-fit:cover;border-radius:50%;';
-        card.appendChild(photo);
-      }
-
-      const heading = document.createElement('h3');
-      heading.style.color = '#145c45';
-      heading.textContent = worker.full_name || 'عاملة بدون اسم';
-
-      const municipality = document.createElement('p');
-      municipality.textContent =
-        'البلدية: ' + (worker.municipality || 'غير محددة');
-
-      const city = document.createElement('p');
-      city.textContent = 'الولاية: ' + (worker.city || 'غير محددة');
-
-      const serviceLine = document.createElement('p');
-      serviceLine.textContent =
-        'الخدمات: ' + (workerServices.join('، ') || 'لم تحدد الخدمات');
-
-     
-const scheduleLine = document.createElement('div');
-scheduleLine.style.cssText = 'margin:12px 0;';
-
-const scheduleTitle = document.createElement('p');
-scheduleTitle.textContent = 'أيام العمل';
-scheduleTitle.style.cssText =
-  'font-weight:bold;color:#145c45;margin-bottom:10px;';
-
-scheduleLine.appendChild(scheduleTitle);
-
-const dayOrder = [
-  'السبت', 'الأحد', 'الإثنين', 'الثلاثاء',
-  'الأربعاء', 'الخميس', 'الجمعة'
-];
-
-const orderedDays = [...workerDays].sort(
-  (a, b) => dayOrder.indexOf(a.day_of_week) -
-            dayOrder.indexOf(b.day_of_week)
-);
-
-const allWeek = dayOrder.every(day =>
-  orderedDays.some(item => item.day_of_week === day)
-);
-
-function getTime(item) {
-  return item.is_flexible
-    ? 'توقيت مرن'
-    : (item.start_time || '').slice(0, 5) +
-      ' - ' +
-      (item.end_time || '').slice(0, 5);
-}
-
-if (allWeek) {
-  const badge = document.createElement('span');
-  badge.textContent = '✓ متاحة طوال الأسبوع';
-  badge.style.cssText =
-    'display:inline-block;background:#e4f2e8;color:#17634b;' +
-    'padding:8px 14px;border-radius:20px;font-weight:bold;';
-  scheduleLine.appendChild(badge);
-
-  const times = [...new Set(orderedDays.map(getTime))];
-
-  if (times.length === 1) {
-    const time = document.createElement('p');
-    time.textContent = 'التوقيت: ' + times[0];
-    time.style.color = '#777';
-    scheduleLine.appendChild(time);
-  } else {
-    orderedDays.forEach(item => {
-      const line = document.createElement('p');
-      line.textContent = item.day_of_week + ': ' + getTime(item);
-      line.style.cssText = 'margin:5px 0;color:#777;font-size:13px;';
-      scheduleLine.appendChild(line);
-    });
-  }
-
-} else {
-  const daysWrap = document.createElement('div');
-  daysWrap.style.cssText =
-    'display:flex;flex-wrap:wrap;gap:7px;';
-
-  orderedDays.forEach(item => {
-    const badge = document.createElement('span');
-    badge.textContent = item.day_of_week;
-    badge.style.cssText =
-      'background:#e4f2e8;color:#17634b;padding:7px 12px;' +
-      'border-radius:18px;font-size:13px;font-weight:bold;';
-    daysWrap.appendChild(badge);
+   actions.append(edit,del);
+   card.append(actions);
+   box.append(card);
   });
 
-  scheduleLine.appendChild(daysWrap);
+ }catch(e){
+  console.error(e);
+  box.innerHTML='<div class="empty">تعذر تحميل العاملات: '+escapeHtml(e.message)+'</div>';
+ }
+}
 
-  orderedDays.forEach(item => {
-    const line = document.createElement('p');
-    line.textContent = item.day_of_week + ': ' + getTime(item);
-    line.style.cssText = 'margin:5px 0;color:#777;font-size:13px;';
-    scheduleLine.appendChild(line);
+async function editWorker(id){
+ try{
+  await assertAdmin();
+
+  const [{data:w,error:we},{data:s,error:se},{data:d,error:de}]=await Promise.all([
+   client.from('workers').select('*').eq('id',id).single(),
+   client.from('worker_services').select('service_id').eq('worker_id',id),
+   client.from('worker_schedules').select('*').eq('worker_id',id)
+  ]);
+
+  if(we)throw we;
+  if(se)throw se;
+  if(de)throw de;
+
+  $('workerName').value=w.full_name||'';
+  $('workerMunicipality').value=w.municipality||'';
+  $('workerAddress').value=(w.bio||'').replace(/^العنوان:\s*/,'');
+
+  document.querySelectorAll('input[name="workerServices"]').forEach(x=>{
+   x.checked=(s||[]).some(y=>Number(y.service_id)===Number(x.value));
   });
+
+  document.querySelectorAll('input[name="workerDays"]').forEach(x=>{
+   x.checked=(d||[]).some(y=>y.day_of_week===x.value);
+  });
+
+  const flexible=(d||[]).some(x=>x.is_flexible);
+  $('workerFlexible').checked=flexible;
+
+  const first=(d||[]).find(x=>!x.is_flexible);
+  $('workerStart').value=first?.start_time?.slice(0,5)||'';
+  $('workerEnd').value=first?.end_time?.slice(0,5)||'';
+
+  $('allWorkerDays').checked=
+   [...document.querySelectorAll('input[name="workerDays"]')].every(x=>x.checked);
+
+  editingWorkerId=id;
+  $('editingWorkerId').value=id;
+  $('workerFormTitle').textContent='✏️ تعديل بيانات العاملة';
+  $('saveWorkerBtn').textContent='حفظ التعديلات';
+  $('cancelEditBtn').style.display='block';
+
+  showNotice('workerNotice','عدّلي البيانات ثم اضغطي حفظ التعديلات.','success');
+  $('workerFormTitle').scrollIntoView({behavior:'smooth',block:'center'});
+
+ }catch(e){
+  alert('تعذر تحميل بيانات العاملة: '+e.message);
+ }
 }
 
+async function deleteWorker(id){
+ if(!confirm('هل أنت متأكدة من حذف هذه العاملة؟'))return;
 
-      const status = document.createElement('p');
-      status.textContent = 'الحالة: ' + (worker.status || 'غير محددة');
+ try{
+  await assertAdmin();
 
-      const buttons = document.createElement('div');
-      buttons.style.cssText =
-        'display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;';
-
-      const editButton = document.createElement('button');
-      editButton.type = 'button';
-      editButton.textContent = '✏️ تعديل';
-      editButton.onclick = () => editWorker(worker.id);
-
-      const deleteButton = document.createElement('button');
-      deleteButton.type = 'button';
-      deleteButton.textContent = '🗑️ حذف';
-      deleteButton.style.background = '#a83232';
-     deleteButton.addEventListener('click', function () {
-  if (typeof window.deleteWorker !== 'function') {
-    alert('دالة الحذف غير متاحة. أعيدي تحميل الصفحة.');
-    return;
+  for(const table of ['worker_schedules','worker_services']){
+   const {error}=await client.from(table).delete().eq('worker_id',id);
+   if(error)throw error;
   }
 
-  window.deleteWorker(worker.id);
-});
+  const {data,error}=await client.from('workers')
+   .delete().eq('id',id).select('id');
 
-      buttons.append(editButton, deleteButton);
-
-      card.append(
-        heading,
-        municipality,
-        city,
-        serviceLine,
-        scheduleLine,
-        status,
-        buttons
-      );
-
-      container.appendChild(card);
-    });
-
-  
-   
-  } catch (error) {
-    console.error('Load workers error:', error);
-    container.textContent =
-      'حدث خطأ أثناء تحميل العاملات: ' + error.message;
+  if(error)throw error;
+  if(!data?.length){
+   throw new Error('لم يُحذف السجل. تحققي من صلاحيات الحذف في Supabase.');
   }
+
+  if(editingWorkerId===id)resetWorkerForm();
+
+  await Promise.all([loadAdminWorkers(),loadPublicWorkers()]);
+  alert('تم حذف العاملة.');
+
+ }catch(e){
+  alert('تعذر حذف العاملة: '+e.message);
+ }
 }
 
-let editingWorkerId = null;
+async function loadAdminBookings(){
+ const box=$('adminBookings');
+ box.innerHTML='<div class="empty">جارٍ تحميل الحجوزات...</div>';
 
-async function editWorker(workerId) {
-  try {
-    const { data: worker, error } = await client
-      .from('workers')
-      .select('*')
-      .eq('id', workerId)
-      .single();
+ try{
+  await assertAdmin();
 
-    if (error) throw error;
+  const {data,error}=await client.from('bookings')
+   .select('*')
+   .order('created_at',{ascending:false});
 
-    const { data: services, error: servicesError } = await client
-      .from('worker_services')
-      .select('service_id')
-      .eq('worker_id', workerId);
+  if(error)throw error;
 
-    if (servicesError) throw servicesError;
-
-    const { data: schedules, error: schedulesError } = await client
-      .from('worker_schedules')
-      .select('*')
-      .eq('worker_id', workerId);
-
-    if (schedulesError) throw schedulesError;
-
-    document.getElementById('workerName').value = worker.full_name || '';
-    document.getElementById('workerMunicipality').value =
-      worker.municipality || '';
-
-    document.getElementById('workerAddress').value =
-      (worker.bio || '').replace(/^العنوان:\s*/, '');
-
-    document.querySelectorAll('input[name="workerServices"]')
-      .forEach(x => {
-        x.checked = (services || []).some(
-          s => Number(s.service_id) ===
-            ({'تنظيف المنزل':1,'الطبخ':2,'تنظيف وطبخ':3}[x.value])
-        );
-      });
-
-    document.querySelectorAll('input[name="workerDays"]')
-      .forEach(x => {
-        const schedule = (schedules || []).find(
-          s => s.day_of_week === x.value
-        );
-        x.checked = !!schedule;
-      });
-
-    const flexible = (schedules || []).some(s => s.is_flexible);
-    document.getElementById('workerFlexible').checked = flexible;
-
-    const firstSchedule = (schedules || []).find(s => !s.is_flexible);
-
-    document.getElementById('workerStart').value =
-      firstSchedule?.start_time?.slice(0,5) || '';
-
-    document.getElementById('workerEnd').value =
-      firstSchedule?.end_time?.slice(0,5) || '';
-
-    const allDays = document.getElementById('allWorkerDays');
-    if (allDays) {
-      allDays.checked = [...document.querySelectorAll(
-        'input[name="workerDays"]'
-      )].every(x => x.checked);
-    }
-
-    editingWorkerId = workerId;
-   window.workerEditMode = true;
-
-    const btn = document.getElementById('saveWorkerBtn');
-    btn.textContent = 'حفظ التعديلات';
-
-    document.getElementById('adminDashboard')
-      .scrollIntoView({ behavior: 'smooth' });
-
-    workerMessage('عدّلي البيانات ثم اضغطي حفظ التعديلات.', 'success');
-
-  } catch (error) {
-    console.error('Edit worker error:', error);
-    alert('تعذر تحميل بيانات العاملة: ' + error.message);
+  if(!data?.length){
+   box.innerHTML='<div class="empty">لا توجد طلبات حجز حالياً.</div>';
+   return;
   }
+
+  const workerIds=[...new Set(data.map(x=>x.worker_id))];
+  const customerIds=[...new Set(data.map(x=>x.customer_id).filter(Boolean))];
+
+  const [{data:workers,error:we},{data:profiles,error:pe}]=await Promise.all([
+   client.from('workers').select('id,full_name').in('id',workerIds),
+   client.from('profiles').select('id,full_name,phone').in('id',customerIds)
+  ]);
+
+  if(we)throw we;
+  if(pe)throw pe;
+
+  box.innerHTML='';
+
+  data.forEach(b=>{
+   const worker=(workers||[]).find(x=>String(x.id)===String(b.worker_id));
+   const customer=(profiles||[]).find(x=>String(x.id)===String(b.customer_id));
+
+   const row=document.createElement('div');
+   row.className='booking-row';
+
+   row.innerHTML=
+    '<b>الزبونة: '+escapeHtml(customer?.full_name||'غير معروف')+'</b>'+
+    '<p class="muted">العاملة: '+escapeHtml(worker?.full_name||'غير معروفة')+
+    '<br>الخدمة: '+escapeHtml(SERVICE_NAMES[String(b.service_id)]||'غير محددة')+
+    '<br>التاريخ: '+escapeHtml(b.booking_date||'')+
+    ' · '+escapeHtml((b.booking_time||'').slice(0,5))+
+    '<br>الحالة: <strong>'+escapeHtml(statusName(b.status))+'</strong>'+
+    '<br>ملاحظات: '+escapeHtml(b.notes||'—')+'</p>';
+
+   const controls=document.createElement('div');
+   controls.className='small-actions';
+
+   [['confirmed','تأكيد'],['rejected','رفض'],['completed','مكتمل']].forEach(([status,label])=>{
+    const btn=document.createElement('button');
+    btn.className=status==='rejected'?'danger':'secondary';
+    btn.textContent=label;
+    btn.onclick=()=>updateBookingStatus(b.id,status);
+    controls.append(btn);
+   });
+
+   row.append(controls);
+   box.append(row);
+  });
+
+ }catch(e){
+  console.error(e);
+  box.innerHTML='<div class="empty">تعذر تحميل الحجوزات: '+
+   escapeHtml(e.message)+'<br>تأكدي من إعداد جدول bookings.</div>';
+ }
 }
 
-async function deleteWorker(workerId) {
-  if (!confirm('هل أنت متأكدة من حذف هذه العاملة؟')) return;
+async function updateBookingStatus(id,status){
+ try{
+  await assertAdmin();
 
-  try {
-    const { data: authData, error: authError } =
-      await client.auth.getUser();
+  const {error}=await client.from('bookings')
+   .update({status})
+   .eq('id',id);
 
-    if (authError) throw authError;
+  if(error)throw error;
 
-    if (!authData.user ||
-        authData.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-      throw new Error('يجب الدخول بحساب الإدارة.');
-    }
+  await loadAdminBookings();
 
-    const { error: scheduleError } = await client
-      .from('worker_schedules')
-      .delete()
-      .eq('worker_id', workerId);
-
-    if (scheduleError) throw scheduleError;
-
-    const { error: servicesError } = await client
-      .from('worker_services')
-      .delete()
-      .eq('worker_id', workerId);
-
-    if (servicesError) throw servicesError;
-
-   const { data: deletedWorker, error: workerError } = await client
-  .from('workers')
-  .delete()
-  .eq('id', workerId)
-  .select('id');
-
-if (workerError) throw workerError;
-
-if (!deletedWorker || deletedWorker.length === 0) {
-  throw new Error('لم يُحذف السجل من قاعدة البيانات. تحققي من صلاحيات الحذف.');
+ }catch(e){
+  alert('تعذر تحديث حالة الحجز: '+e.message);
+ }
 }
-
-alert('تم حذف العاملة بنجاح.');
-await loadWorkers();
-  } catch (error) {
-    console.error('Delete worker error:', error);
-alert('تعذر حذف العاملة: ' + error.message);
-  }
-}
-
-window.saveWorker = saveWorker;
-window.loadWorkers = loadWorkers;
-window.deleteWorker = deleteWorker;
-window.editWorker = editWorker;
-
 </script>
-
 </body>
 </html>
+
